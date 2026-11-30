@@ -64,21 +64,19 @@ export function matchesPolicy(p: PolicyScore, f: PolicyFilter): boolean {
 const MODE_ORDER = ['Enforce', 'Mixed', 'Audit', 'Unset', 'Reported'];
 
 /**
- * Sort fields for the policy list. "Worst first" ranks failing policies by
- * score, then the rest by severity; ties keep the incoming order, so feed the
- * list through {@link sortPolicies} first and the titles break them.
+ * Sort fields for the policy list. Severity runs worst first and, within a
+ * severity, puts failing policies first by score (lowest first); ties keep the
+ * incoming order, so feed the list through {@link sortPolicies} first and the
+ * titles break them.
  */
 export const POLICY_SORT_FIELDS: SortField<PolicyScore>[] = [
-  {
-    key: 'worst',
-    label: 'Worst first',
-    value: p => (p.failed > 0 ? p.score : 1000 + (4 - SEVERITY_RANK[p.meta.severity])),
-  },
   { key: 'title', label: 'Title', value: p => p.meta.title },
   {
     key: 'severity',
     label: 'Severity',
-    value: p => SEVERITY_RANK[p.meta.severity],
+    // Descending, so the larger the worse: severity, then failing (2000 less
+    // the score, so the lowest score is largest) above passing (0).
+    value: p => SEVERITY_RANK[p.meta.severity] * 10000 + (p.failed > 0 ? 2000 - p.score : 0),
     firstDir: 'desc',
   },
   { key: 'mode', label: 'Mode', value: p => MODE_ORDER.indexOf(policyMode(p)) },
@@ -87,7 +85,7 @@ export const POLICY_SORT_FIELDS: SortField<PolicyScore>[] = [
   { key: 'rules', label: 'Rules', value: p => (p.kind ? p.rules : null), firstDir: 'desc' },
 ];
 
-export const POLICY_DEFAULT_SORT: SortState = { key: 'worst', dir: 'asc' };
+export const POLICY_DEFAULT_SORT: SortState = { key: 'severity', dir: 'desc' };
 
 export const POLICY_GROUP_FIELDS: GroupField<PolicyScore>[] = [
   { key: 'severity', label: 'Severity', value: p => p.meta.severity, order: SEVERITY_ORDER },
@@ -138,24 +136,24 @@ export function matchesResource(entry: ResourceFailures, query: string): boolean
 const SIDE_ORDER = ['Workload namespaces', 'System namespaces'];
 
 /**
- * Sort fields for the failing-resource list. "Worst first" is the order the
- * posture already gives — workloads before system, worst severity first — so
- * ties keep that incoming order.
+ * Sort fields for the failing-resource list. Severity runs worst first and,
+ * within a severity, puts workload namespaces before system ones; ties keep the
+ * incoming order.
  */
 export const RESOURCE_SORT_FIELDS: SortField<ResourceFailures>[] = [
-  {
-    key: 'worst',
-    label: 'Worst first',
-    value: e => (e.system ? 10 : 0) + (4 - SEVERITY_RANK[e.severity]),
-  },
   { key: 'name', label: 'Resource', value: e => e.resource.name },
   { key: 'kind', label: 'Kind', value: e => e.resource.kind },
   { key: 'namespace', label: 'Namespace', value: e => e.resource.namespace },
-  { key: 'severity', label: 'Severity', value: e => SEVERITY_RANK[e.severity], firstDir: 'desc' },
+  {
+    key: 'severity',
+    label: 'Severity',
+    value: e => SEVERITY_RANK[e.severity] * 10 + (e.system ? 0 : 1),
+    firstDir: 'desc',
+  },
   { key: 'policies', label: 'Policies failed', value: e => e.policies.length, firstDir: 'desc' },
 ];
 
-export const RESOURCE_DEFAULT_SORT: SortState = { key: 'worst', dir: 'asc' };
+export const RESOURCE_DEFAULT_SORT: SortState = { key: 'severity', dir: 'desc' };
 
 export const RESOURCE_GROUP_FIELDS: GroupField<ResourceFailures>[] = [
   { key: 'namespace', label: 'Namespace', value: e => e.resource.namespace ?? 'cluster-scoped' },

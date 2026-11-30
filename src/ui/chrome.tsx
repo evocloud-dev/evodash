@@ -1591,7 +1591,7 @@ export function SortHeader({
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: '4px',
+        gap: '5px',
         justifyContent:
           align === 'right' ? 'flex-end' : align === 'center' ? 'center' : 'flex-start',
         minWidth: 0,
@@ -1607,18 +1607,18 @@ export function SortHeader({
     >
       <span style={CLIP}>{label}</span>
       <svg
-        width="9"
-        height="9"
+        width="13"
+        height="13"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="3"
+        strokeWidth="2.6"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden
         style={{
           flex: 'none',
-          opacity: active ? 1 : 0.35,
+          opacity: active ? 1 : 0.6,
           transform: active && dir === 'desc' ? 'rotate(180deg)' : undefined,
         }}
       >

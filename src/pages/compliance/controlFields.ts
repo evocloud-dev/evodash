@@ -27,12 +27,14 @@ export function controlNumber(c: ControlScore): number {
 }
 
 /**
- * Worst first as one number: failing controls by score (lowest first), then
- * everything else by control ID. Scores are 0-100, so every failing control
- * lands below 101 and every other control above it.
+ * Severity order as one number: Critical first, and within a severity the
+ * failing controls by score (lowest first), then the rest by control ID.
+ * Scores are 0-100, so every failing control lands below 101 and every other
+ * control above it, all well inside one severity's band of 100000.
  */
-export function worstFirstRank(c: ControlScore): number {
-  return c.failed > 0 ? c.score : 101 + controlNumber(c);
+export function severityRank(c: ControlScore): number {
+  const within = c.failed > 0 ? c.score : 101 + controlNumber(c);
+  return SEVERITY_ORDER.indexOf(c.severity) * 100000 + within;
 }
 
 export interface ControlFilter {
@@ -52,15 +54,14 @@ export function matchesControl(c: ControlScore, f: ControlFilter): boolean {
 }
 
 export const CONTROL_SORT_FIELDS: SortField<ControlScore>[] = [
-  { key: 'worst', label: 'Worst first', value: worstFirstRank },
   { key: 'id', label: 'Control ID', value: controlNumber },
   { key: 'name', label: 'Name', value: c => c.name },
-  { key: 'severity', label: 'Severity', value: c => SEVERITY_ORDER.indexOf(c.severity) },
+  { key: 'severity', label: 'Severity', value: severityRank },
   { key: 'score', label: 'Score', value: c => (c.evaluated > 0 ? c.score : null) },
   { key: 'failing', label: 'Failing', value: c => c.failed, firstDir: 'desc' },
 ];
 
-export const DEFAULT_CONTROL_SORT: SortState = { key: 'worst', dir: 'asc' };
+export const DEFAULT_CONTROL_SORT: SortState = { key: 'severity', dir: 'asc' };
 
 export const CONTROL_GROUP_FIELDS: GroupField<ControlScore>[] = [
   { key: 'severity', label: 'Severity', value: c => c.severity, order: SEVERITY_ORDER },
