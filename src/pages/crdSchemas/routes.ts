@@ -12,8 +12,8 @@ import { Router } from '@kinvolk/headlamp-plugin/lib';
 // Via the namespace, not `lib/lib/router` — see the note in ui/chrome.tsx.
 const { createRouteURL } = Router;
 
-export const CRD_SCHEMAS_ROUTE = 'evocloud-crd-schemas';
-export const CRD_SCHEMA_ROUTE = 'evocloud-crd-schema';
+export const CRD_SCHEMAS_ROUTE = 'evocloud-schema-catalogue';
+export const CRD_SCHEMA_ROUTE = 'evocloud-schema-catalogue-entry';
 
 /** URL of one version's schema page. `crdName` is the CRD's `plural.group`. */
 export function schemaURL(crdName: string, version: string): string {

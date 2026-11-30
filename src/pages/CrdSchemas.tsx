@@ -1,5 +1,5 @@
 /**
- * CRD Schemas — every custom resource contract the cluster will accept.
+ * Schema Catalogue — every custom resource contract the cluster will accept.
  *
  * The same furniture as App Endpoints, over a different collection: API groups
  * take the place of catalog groups, and a schema version takes the place of an
@@ -118,7 +118,7 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
   };
 
   const list = useListView({
-    id: 'crd-schemas',
+    id: 'schema-catalogue',
     rows: shownSchemas,
     sortFields: SORT_FIELDS,
     groupFields: GROUP_FIELDS,
@@ -169,7 +169,7 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
         sortFields={SORT_FIELDS}
         groupFields={GROUP_FIELDS}
         exportFields={EXPORT_FIELDS}
-        exportName="CRD schemas"
+        exportName="Schema catalogue"
       />
     );
     const groups = shown === 0 ? [] : list.groups.map(g => ({ name: g.name, schemas: g.rows }));
@@ -250,8 +250,8 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
 
   return (
     <EvoPage
-      section="CRD Schemas"
-      title="Custom Resource Schemas"
+      section="Schema Catalogue"
+      title="Schema Catalogue"
       summary={
         filtering
           ? `${shown} of ${schemas.length} schemas match`

@@ -381,7 +381,7 @@ export function SourceTable({
           Reachable
         </span>
         <span style={{ ...head, textAlign: 'right' }} title="Apps marked network-restricted">
-          Restricted
+          Internal URL
         </span>
       </div>
       {rows.map((row, i) => line(row, series[i % series.length], false))}

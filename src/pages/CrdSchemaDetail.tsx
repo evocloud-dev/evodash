@@ -6,7 +6,7 @@
  * searchable field tree rather than on the CRD object itself. Headlamp's own CRD
  * page shows the resource; this shows the schema inside it.
  *
- * Reached from the schema index at /evocloud/crd-schemas, keyed by the CRD's
+ * Reached from the schema index at /evocloud/schema-catalogue, keyed by the CRD's
  * name and one of its versions, because a version is the unit of contract — see
  * crdSchemas/model.ts.
  *
@@ -367,7 +367,7 @@ export default function CrdSchemaDetail({
 
   return (
     <EvoPage
-      section="CRD Schemas"
+      section="Schema Catalogue"
       sectionRoute={CRD_SCHEMAS_ROUTE}
       title={schema?.kind ?? name}
       summary={

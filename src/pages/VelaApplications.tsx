@@ -485,7 +485,7 @@ export default function VelaApplications() {
   return (
     <EvoPage
       section="App Delivery"
-      title="Delivered Applications"
+      title="Self Managed Apps"
       summary={summary}
       actions={actions}
     >
