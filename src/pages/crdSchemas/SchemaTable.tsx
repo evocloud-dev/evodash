@@ -6,9 +6,11 @@
  * no reason for a second one to. Nothing here decides layout — only which
  * columns exist and what goes in them.
  *
- * The API group column appears only when the list is not grouped by API group:
- * under a group heading that already names it, repeating it down every row
- * would spend the widest column on the one value that cannot vary.
+ * One row per kind, its versions as chips — see SchemaCard.tsx.
+ *
+ * The API group and project columns appear only when the list is not grouped
+ * by that field: under a heading that already names it, repeating it down
+ * every row would spend a wide column on the one value that cannot vary.
  */
 import React from 'react';
 import { Link as RouterLink } from 'react-router-dom';
@@ -24,7 +26,8 @@ import {
   openInPanel,
   Pill,
 } from '../../ui/chrome';
-import { SchemaView } from './model';
+import { groupLabel, KindView } from './model';
+import { TypePill, VersionChips } from './SchemaCard';
 
 export function SchemaTable({
   C,
@@ -32,65 +35,88 @@ export function SchemaTable({
   href,
   onOpen,
   showGroup = false,
+  showProject = false,
   sort,
   onSort,
   sortable,
 }: {
   C: EvoCloudPalette;
-  schemas: SchemaView[];
-  href: (schema: SchemaView) => string;
+  schemas: KindView[];
+  href: (kind: KindView, version: string) => string;
   /**
    * Given, a plain click anywhere on a row (the kind link included) opens the
-   * side panel. The kind stays a real link, so ctrl/cmd-click still opens the
-   * full page in a new tab.
+   * side panel, on the version clicked or else the one the kind opens on. The
+   * kind stays a real link, so ctrl/cmd-click still opens the full page in a
+   * new tab.
    */
-  onOpen?: (schema: SchemaView) => void;
+  onOpen?: (kind: KindView, version: string) => void;
   /** Adds an API group column, for a list not grouped under API group headings. */
   showGroup?: boolean;
+  /** Adds a project column, for a list not grouped under project headings. */
+  showProject?: boolean;
   sort?: { key: string; dir: 'asc' | 'desc' };
   onSort?: (key: string) => void;
   sortable?: string[];
 }) {
-  const groupColumn: Column<SchemaView> = {
+  const projectColumn: Column<KindView> = {
+    key: 'project',
+    label: 'Project',
+    width: 'minmax(110px, 0.9fr)',
+    render: s => (
+      <span
+        style={{ ...CLIP, fontSize: '12.5px', color: C.textMuted }}
+        title={s.source ?? undefined}
+      >
+        {s.project}
+      </span>
+    ),
+  };
+
+  const groupColumn: Column<KindView> = {
     key: 'group',
     label: 'API group',
     width: 'minmax(140px, 1.1fr)',
     render: s => (
-      <Mono C={C} color={C.textMuted} title={s.group}>
-        {s.group}
+      <Mono C={C} color={C.textMuted} title={groupLabel(s.group)}>
+        {groupLabel(s.group)}
       </Mono>
     ),
   };
 
-  const columns: Column<SchemaView>[] = [
+  const columns: Column<KindView>[] = [
     {
       key: 'kind',
       label: 'Kind',
       width: 'minmax(150px, 1.4fr)',
       render: s => (
         <RouterLink
-          to={href(s)}
-          onClick={openInPanel(onOpen && (() => onOpen(s)))}
+          to={href(s, s.version)}
+          onClick={openInPanel(onOpen && (() => onOpen(s, s.version)))}
           style={{ ...CLIP, fontSize: '13px', fontWeight: 600 }}
         >
           {s.kind}
         </RouterLink>
       ),
     },
+    {
+      key: 'type',
+      label: 'Type',
+      width: '104px',
+      render: s => <TypePill C={C} type={s.type} />,
+    },
+    ...(showProject ? [projectColumn] : []),
     ...(showGroup ? [groupColumn] : []),
     {
       key: 'version',
-      label: 'Version',
-      width: 'minmax(84px, 120px)',
+      label: 'Versions',
+      width: 'minmax(96px, 150px)',
       render: s => (
-        <>
-          <Mono C={C}>{s.version}</Mono>
-          {s.storage && (
-            <Chip C={C} title="The version objects are persisted as">
-              storage
-            </Chip>
-          )}
-        </>
+        <VersionChips
+          C={C}
+          kind={s}
+          href={version => href(s, version)}
+          onOpen={onOpen && (version => onOpen(s, version))}
+        />
       ),
     },
     {
@@ -129,7 +155,10 @@ export function SchemaTable({
       width: '76px',
       align: 'right',
       render: s => (
-        <span style={{ ...NUMERIC, fontSize: '12px', color: C.textMuted }}>{s.fieldCount}</span>
+        <span style={{ ...NUMERIC, fontSize: '12px', color: C.textMuted }}>
+          {/* A built-in's schema loads when it is opened. */}
+          {s.builtin ? '—' : s.fieldCount}
+        </span>
       ),
     },
     {
@@ -154,8 +183,8 @@ export function SchemaTable({
       sort={sort}
       onSort={onSort}
       sortable={sortable}
-      onRowClick={onOpen}
-      rowLabel={s => `${s.kind} ${s.version}`}
+      onRowClick={onOpen && (s => onOpen(s, s.version))}
+      rowLabel={s => s.kind}
     />
   );
 }

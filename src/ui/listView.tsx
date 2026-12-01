@@ -140,7 +140,8 @@ export function useListView<R>({
 
 /* ----------------------------------------------------------------- export */
 
-function download(name: string, text: string, type: string) {
+/** Hand the browser a file to save, made from text in memory. */
+export function download(name: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement('a');
   a.href = url;

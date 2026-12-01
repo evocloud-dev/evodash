@@ -368,7 +368,7 @@ export default function Overview() {
       ratio: { value: unreachable, total: apps.length, of: 'unreachable URL' },
     },
     {
-      label: 'Schema catalogue',
+      label: 'Schema catalog',
       value: schemas.length,
       // One figure, not two: the tile is narrower than it was now that it
       // carries a ring, and the group count is already on the card below and in
@@ -466,7 +466,7 @@ export default function Overview() {
     },
     {
       route: CRD_SCHEMAS_ROUTE,
-      title: 'Schema Catalogue',
+      title: 'Schema Catalog',
       blurb: 'What may go in a manifest, field by field, for every custom resource.',
       count: schemas.length,
       unit: 'schema',

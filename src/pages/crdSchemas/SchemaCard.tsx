@@ -1,5 +1,9 @@
 /**
- * One schema version as a card in the grid view.
+ * One kind as a card in the grid view, with a chip for each of its versions.
+ *
+ * The card opens on the kind's newest served version; a version chip opens
+ * that version instead. Before, every version had a card of its own, which
+ * put two near-identical cards side by side for most multi-version CRDs.
  *
  * Header, action footer, and a properties panel that opens on demand — the same
  * three parts as appEndpoints/AppCard.tsx, because it is the same gesture over
@@ -23,7 +27,35 @@ import {
   openOnClick,
   Pill,
 } from '../../ui/chrome';
-import { metaTone, SchemaView, scopeNote } from './model';
+import {
+  apiVersionOf,
+  groupLabel,
+  KIND_TYPE_LABEL,
+  KIND_TYPE_NOTE,
+  KindType,
+  KindView,
+  metaTone,
+  scopeNote,
+} from './model';
+
+/**
+ * What defines a kind, as a coloured tag: CRD in blue, built-in in grey,
+ * add-on API in green. Three tones so the table's Type column reads at a
+ * glance down a long list; none in gold, which this page uses for warnings.
+ */
+export function TypePill({ C, type }: { C: EvoCloudPalette; type: KindType }) {
+  const tone =
+    type === 'crd'
+      ? { fg: C.brand, bg: C.brandSoft, border: C.brandBorder }
+      : type === 'addon'
+      ? { fg: C.healthy, bg: C.healthySoft, border: C.healthyBorder }
+      : { fg: C.textMuted, bg: C.surfaceSunken, border: C.border };
+  return (
+    <Pill fg={tone.fg} bg={tone.bg} border={tone.border} title={KIND_TYPE_NOTE[type]}>
+      {KIND_TYPE_LABEL[type]}
+    </Pill>
+  );
+}
 
 /** "Go to this page", as opposed to chrome's OpenIcon, which leaves Headlamp. */
 const ArrowIcon = () => (
@@ -42,6 +74,59 @@ const ArrowIcon = () => (
   </svg>
 );
 
+/**
+ * The versions of a kind as small links. The one the card opens on is
+ * highlighted; one the API server no longer serves is in gold, because the
+ * schema reads normally and the server will still refuse it.
+ */
+export function VersionChips({
+  C,
+  kind,
+  href,
+  onOpen,
+}: {
+  C: EvoCloudPalette;
+  kind: KindView;
+  href: (version: string) => string;
+  onOpen?: (version: string) => void;
+}) {
+  return (
+    <span style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', minWidth: 0 }}>
+      {kind.versions.map(v => {
+        const primary = v.version === kind.version;
+        const notes = [
+          primary && 'opens on this version',
+          v.storage && 'storage version',
+          !v.served && 'not served by the API server',
+        ].filter(Boolean);
+        return (
+          <RouterLink
+            key={v.version}
+            to={href(v.version)}
+            onClick={openInPanel(onOpen && (() => onOpen(v.version)))}
+            className="evo-verchip"
+            title={`${apiVersionOf({ group: kind.group, version: v.version })}${
+              notes.length ? ` — ${notes.join(', ')}` : ''
+            }`}
+            style={{
+              fontFamily: MONO,
+              fontSize: '10.5px',
+              lineHeight: '16px',
+              padding: '0 6px',
+              borderRadius: '4px',
+              border: `1px solid ${primary ? C.accentBorder : C.border}`,
+              background: primary ? C.accentSoft : 'transparent',
+              color: !v.served ? C.gold : primary ? C.accent : C.textDim,
+            }}
+          >
+            {v.version}
+          </RouterLink>
+        );
+      })}
+    </span>
+  );
+}
+
 export function SchemaCard({
   C,
   schema,
@@ -51,20 +136,23 @@ export function SchemaCard({
   onToggle,
 }: {
   C: EvoCloudPalette;
-  schema: SchemaView;
-  href: string;
+  schema: KindView;
+  /** Where a version's page is. The card itself links to the version it opens on. */
+  href: (version: string) => string;
   /**
    * Given, a plain click anywhere on the card (the kind link included) opens
-   * the side panel instead of navigating.
+   * the side panel instead of navigating, on the version clicked or else the
+   * one the card opens on.
    */
-  onOpen?: () => void;
+  onOpen?: (version: string) => void;
   expanded: boolean;
   onToggle: () => void;
 }) {
+  const openPrimary = onOpen && (() => onOpen(schema.version));
   return (
     <div
       className="evo-card"
-      {...(onOpen ? openOnClick(onOpen, `${schema.kind} ${schema.version}`) : {})}
+      {...(openPrimary ? openOnClick(openPrimary, schema.kind) : {})}
       style={{
         cursor: onOpen ? 'pointer' : undefined,
         background: C.surface,
@@ -84,8 +172,8 @@ export function SchemaCard({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
           <RouterLink
-            to={href}
-            onClick={openInPanel(onOpen)}
+            to={href(schema.version)}
+            onClick={openInPanel(openPrimary)}
             className="evo-navcard-title"
             style={{ ...CLIP, fontSize: '14px', fontWeight: 700, minWidth: 0, color: C.text }}
           >
@@ -113,8 +201,9 @@ export function SchemaCard({
         </div>
 
         <span style={{ ...CLIP, fontSize: '11.5px', fontFamily: MONO, color: C.textMuted }}>
-          {schema.group}/{schema.version}
+          {groupLabel(schema.group)}
         </span>
+        <VersionChips C={C} kind={schema} href={href} onOpen={onOpen} />
       </div>
 
       <div
@@ -135,13 +224,12 @@ export function SchemaCard({
           lines on a CRD with three of them.
         */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
-          <span style={{ ...NUMERIC, fontSize: '11.5px', fontFamily: MONO, color: C.textDimmer }}>
-            {schema.fieldCount} fields
-          </span>
-          {schema.storage && (
-            <Chip C={C} title="The version objects are persisted as">
-              storage
-            </Chip>
+          <TypePill C={C} type={schema.type} />
+          {/* A built-in's schema loads when it is opened, so there is no count yet. */}
+          {!schema.builtin && (
+            <span style={{ ...NUMERIC, fontSize: '11.5px', fontFamily: MONO, color: C.textDimmer }}>
+              {schema.fieldCount} fields
+            </span>
           )}
           {!schema.served && (
             <Chip C={C} title="Not served by the API server — kept only for stored objects">
@@ -157,7 +245,7 @@ export function SchemaCard({
             onClick={onToggle}
             title="Show details"
             aria-expanded={expanded}
-            aria-label={`Show details for ${schema.kind} ${schema.version}`}
+            aria-label={`Show details for ${schema.kind}`}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -180,8 +268,8 @@ export function SchemaCard({
             <ChevronIcon open={expanded} />
           </button>
           <RouterLink
-            to={href}
-            onClick={openInPanel(onOpen)}
+            to={href(schema.version)}
+            onClick={openInPanel(openPrimary)}
             className="evo-openlink"
             title="Open schema"
             aria-label={`Open the ${schema.kind} ${schema.version} schema`}

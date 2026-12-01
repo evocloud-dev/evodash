@@ -145,16 +145,16 @@ registerRoute({
   component: () => <VelaAddons />,
 });
 
-// 5. Child Item: Schema Catalogue — the contracts behind every custom resource
+// 5. Child Item: Schema Catalog — the contracts behind every custom resource
 registerSidebarEntry({
   parent: 'evocloud',
   name: CRD_SCHEMAS_ROUTE,
-  label: 'Schema Catalogue',
-  url: '/evocloud/schema-catalogue',
+  label: 'Schema Catalog',
+  url: '/evocloud/schema-catalog',
 });
 
 registerRoute({
-  path: '/evocloud/schema-catalogue',
+  path: '/evocloud/schema-catalog',
   sidebar: CRD_SCHEMAS_ROUTE,
   name: CRD_SCHEMAS_ROUTE,
   exact: true,
@@ -165,7 +165,7 @@ registerRoute({
 // index's entry lit, so the section a detail page belongs to stays marked while
 // you are inside it.
 registerRoute({
-  path: '/evocloud/schema-catalogue/:name/:version',
+  path: '/evocloud/schema-catalog/:name/:version',
   sidebar: CRD_SCHEMAS_ROUTE,
   name: CRD_SCHEMA_ROUTE,
   exact: true,
