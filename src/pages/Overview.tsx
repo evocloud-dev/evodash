@@ -340,35 +340,35 @@ export default function Overview() {
       ratio: { value: reachable, total: apps.length, of: 'reachable' },
     },
     {
-      label: 'From annotations',
+      label: 'HTTP routes',
       value: byAnnotation,
       sub: 'Ingress · HTTPRoute',
       tone: byAnnotation > 0 ? C.brand : undefined,
-      ratio: { value: byAnnotation, total: apps.length, of: 'from annotations' },
+      ratio: { value: byAnnotation, total: apps.length, of: 'HTTP routes' },
     },
     {
-      label: 'From resources',
+      label: 'External URL',
       value: byResource,
       sub: 'AppEndpoint',
       tone: byResource > 0 ? C.brand : undefined,
-      ratio: { value: byResource, total: apps.length, of: 'from resources' },
+      ratio: { value: byResource, total: apps.length, of: 'external URL' },
     },
     {
-      label: 'Network restricted',
+      label: 'Internal URL',
       value: restricted,
       sub: restricted === 1 ? '1 of ' + apps.length : `${restricted} of ${apps.length}`,
       tone: restricted > 0 ? C.gold : undefined,
-      ratio: { value: restricted, total: apps.length, of: 'network restricted' },
+      ratio: { value: restricted, total: apps.length, of: 'internal URL' },
     },
     {
-      label: 'Without a URL',
+      label: 'Unreachable URL',
       value: unreachable,
-      sub: 'published, unreachable',
+      sub: 'published, no working URL',
       tone: unreachable > 0 ? C.danger : C.healthy,
-      ratio: { value: unreachable, total: apps.length, of: 'without a URL' },
+      ratio: { value: unreachable, total: apps.length, of: 'unreachable URL' },
     },
     {
-      label: 'CRD schemas',
+      label: 'Schema catalog',
       value: schemas.length,
       // One figure, not two: the tile is narrower than it was now that it
       // carries a ring, and the group count is already on the card below and in
@@ -382,7 +382,7 @@ export default function Overview() {
   if (velaInstalled) {
     stats.push(
       {
-        label: 'Delivered apps',
+        label: 'Self managed apps',
         value: vela.total,
         sub: `${vela.running} running`,
         route: VELA_APPS_ROUTE,
@@ -456,8 +456,8 @@ export default function Overview() {
       unit: 'application',
       detail: (
         <>
-          <Chip C={C}>{byAnnotation} annotated</Chip>
-          <Chip C={C}>{byResource} declared</Chip>
+          <Chip C={C}>{byAnnotation} HTTP routes</Chip>
+          <Chip C={C}>{byResource} external URL</Chip>
           {/* Moved down from the tile, which no longer has room for it beside
               the ring — the figure is worth keeping, just not up there. */}
           <Chip C={C}>{appGroups === 1 ? '1 group' : `${appGroups} groups`}</Chip>
@@ -466,7 +466,7 @@ export default function Overview() {
     },
     {
       route: CRD_SCHEMAS_ROUTE,
-      title: 'CRD Schemas',
+      title: 'Schema Catalog',
       blurb: 'What may go in a manifest, field by field, for every custom resource.',
       count: schemas.length,
       unit: 'schema',
@@ -480,7 +480,7 @@ export default function Overview() {
         route: VELA_APPS_ROUTE,
         // Spelled out here, unlike in the sidebar, where the KubeVela heading
         // above it already supplies the qualifier.
-        title: 'Delivered Applications',
+        title: 'Self Managed Apps',
         blurb: 'What KubeVela has delivered here, and the settings behind every part of it.',
         count: vela.total,
         unit: 'application',

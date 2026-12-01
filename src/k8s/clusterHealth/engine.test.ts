@@ -4,7 +4,7 @@ import {
   HEALTH_SEVERITY_ORDER,
   matchesCheck,
   scoreSections,
-  worstFirstKey,
+  severityKey,
 } from '../../pages/compliance/healthFields';
 import { evaluateCheck, KUBERNETES_CHECKS, scoreChecks } from './engine';
 import { buildResourceStates, healthConfig, isExcludedByDefault } from './states';
@@ -88,11 +88,17 @@ describe('cluster health list rules', () => {
     expect(severities.has('Critical')).toBe(true);
   });
 
-  it('puts failing checks first in worst-first order', () => {
-    const sorted = [...results].sort((a, b) => worstFirstKey(a).localeCompare(worstFirstKey(b)));
-    const firstPassing = sorted.findIndex(r => r.status !== 'failed');
-    expect(firstPassing).toBeGreaterThan(0);
-    expect(sorted.slice(firstPassing).every(r => r.status !== 'failed')).toBe(true);
+  it('sorts by severity, failing checks first within each severity', () => {
+    const sorted = [...results].sort((a, b) => severityKey(a).localeCompare(severityKey(b)));
+    const sev = sorted.map(r => HEALTH_SEVERITY_ORDER.indexOf(checkSeverity(r)));
+    expect(sev).toEqual([...sev].sort((a, b) => a - b));
+    for (const s of new Set(sev)) {
+      const band = sorted.filter(r => HEALTH_SEVERITY_ORDER.indexOf(checkSeverity(r)) === s);
+      const firstNotFailing = band.findIndex(r => r.status !== 'failed');
+      if (firstNotFailing >= 0) {
+        expect(band.slice(firstNotFailing).every(r => r.status !== 'failed')).toBe(true);
+      }
+    }
   });
 
   it('filters by text, status, severity and section', () => {

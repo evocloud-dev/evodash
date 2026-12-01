@@ -1,10 +1,10 @@
 /**
- * CRD Schemas — every custom resource contract the cluster will accept.
+ * Schema Catalog — every custom resource contract the cluster will accept.
  *
- * The same furniture as App Endpoints, over a different collection: API groups
- * take the place of catalog groups, and a schema version takes the place of an
- * application. Reading it that way is the point — someone who has used one page
- * already knows how to use this one.
+ * The same furniture as App Endpoints, over a different collection: projects
+ * (the tool that installed the CRDs) take the place of catalog groups, and a
+ * kind takes the place of an application. Reading it that way is the point —
+ * someone who has used one page already knows how to use this one.
  *
  * Read live from the CustomResourceDefinitions themselves rather than from
  * generated files, so a CRD upgraded this morning is described correctly this
@@ -21,6 +21,7 @@ import {
   FilterSelect,
   FolderIcon,
   isForbidden,
+  MONO,
   Notice,
   queryError,
   SearchBox,
@@ -32,19 +33,25 @@ import {
 import { ListToolbar, useListView } from '../ui/listView';
 import CrdSchemaDetail from './CrdSchemaDetail';
 import {
+  buildBuiltinViews,
+  buildKindViews,
   buildSchemaViews,
   DEFAULT_SORT,
   EXPORT_FIELDS,
   GROUP_FIELDS,
   groupsOf,
+  KIND_TYPE_LABEL,
+  KindType,
   matchesFilters,
   orderSchemas,
+  projectsOf,
   ScopeFilter,
   SORT_FIELDS,
 } from './crdSchemas/model';
 import { schemaURL } from './crdSchemas/routes';
 import { SchemaCard } from './crdSchemas/SchemaCard';
 import { SchemaTable } from './crdSchemas/SchemaTable';
+import { useBuiltinResources } from './crdSchemas/useBuiltins';
 
 const ScopeIcon = ({ stroke }: { stroke: string }) => (
   <svg
@@ -62,6 +69,7 @@ const ScopeIcon = ({ stroke }: { stroke: string }) => (
 );
 
 const SORTABLE = SORT_FIELDS.map(f => f.key);
+const KIND_TYPES: KindType[] = ['crd', 'builtin', 'addon'];
 
 export interface CrdSchemasProps {
   view?: 'grid' | 'list';
@@ -71,6 +79,8 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
   const C = usePalette();
 
   const [q, setQ] = React.useState('');
+  const [projectFilter, setProjectFilter] = React.useState('all');
+  const [typeFilter, setTypeFilter] = React.useState('all');
   const [groupFilter, setGroupFilter] = React.useState('all');
   const [scopeFilter, setScopeFilter] = React.useState<ScopeFilter>('all');
   const [closed, setClosed] = React.useState<Record<string, boolean>>({});
@@ -97,38 +107,74 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
   // Every CRD's schema is walked to count its fields, which is the one
   // expensive thing this page does — memoised on the items so it happens per
   // change rather than per keystroke in the filter box.
-  const schemas = React.useMemo(() => buildSchemaViews(crdQuery.items), [crdQuery.items]);
+  const crdSchemas = React.useMemo(() => buildSchemaViews(crdQuery.items), [crdQuery.items]);
 
+  // Pod, Deployment and the rest of what the API server serves without a CRD.
+  // Read from discovery after the CRDs, so the page never waits on it; their
+  // schemas load only when one is opened.
+  const builtins = useBuiltinResources();
+  const schemas = React.useMemo(() => {
+    const crdGroups = new Set(crdSchemas.map(s => s.group));
+    return [
+      ...crdSchemas,
+      ...buildBuiltinViews(builtins.resources, builtins.kubernetesVersion, crdGroups),
+    ];
+  }, [crdSchemas, builtins.resources, builtins.kubernetesVersion]);
+
+  // One entry per kind, its versions folded in — what the list shows.
+  const kinds = React.useMemo(() => buildKindViews(schemas), [schemas]);
+  const projects = React.useMemo(() => projectsOf(kinds), [kinds]);
   const groupNames = React.useMemo(() => groupsOf(schemas), [schemas]);
 
-  // Kind, then the version ladder: the order today's list has always had, and
-  // the tie-break for whatever the reader sorts by.
-  const ordered = React.useMemo(() => orderSchemas(schemas), [schemas]);
+  // By kind: the tie-break for whatever the reader sorts by.
+  const ordered = React.useMemo(() => orderSchemas(kinds), [kinds]);
   const query = q.trim().toLowerCase();
-  const shownSchemas = React.useMemo(
-    () => ordered.filter(s => matchesFilters(s, { query, group: groupFilter, scope: scopeFilter })),
-    [ordered, query, groupFilter, scopeFilter]
+  const shownKinds = React.useMemo(
+    () =>
+      ordered.filter(s =>
+        matchesFilters(s, {
+          query,
+          project: projectFilter,
+          type: typeFilter,
+          group: groupFilter,
+          scope: scopeFilter,
+        })
+      ),
+    [ordered, query, projectFilter, typeFilter, groupFilter, scopeFilter]
   );
-  const shown = shownSchemas.length;
-  const filtering = !!query || groupFilter !== 'all' || scopeFilter !== 'all';
+  const shown = shownKinds.length;
+
+  const filtering =
+    !!query ||
+    projectFilter !== 'all' ||
+    typeFilter !== 'all' ||
+    groupFilter !== 'all' ||
+    scopeFilter !== 'all';
   const clearFilters = () => {
     setQ('');
+    setProjectFilter('all');
+    setTypeFilter('all');
     setGroupFilter('all');
     setScopeFilter('all');
   };
 
   const list = useListView({
-    id: 'crd-schemas',
-    rows: shownSchemas,
+    // A new id, not the old 'schema-catalog': the rows changed from versions to
+    // kinds, and a remembered "group by API group" would hide the project view.
+    id: 'schema-catalog-kinds',
+    rows: shownKinds,
     sortFields: SORT_FIELDS,
     groupFields: GROUP_FIELDS,
     defaultSort: DEFAULT_SORT,
     defaultView: viewProp,
-    // Grouped under API group headings, as the page has always opened.
-    defaultGroup: 'group',
+    // Under project headings: the tool that installed them is what people look for.
+    defaultGroup: 'project',
   });
   const view = list.view;
   const groupedByApiGroup = list.group === 'group';
+  const groupedByProject = list.group === 'project';
+  const openVersion = (crdName: string, kind: string, version: string) =>
+    setSelected({ crdName, version, kind });
 
   const error = queryError(crdQuery);
 
@@ -156,20 +202,29 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
       </Notice>
     );
   } else if (schemas.length === 0) {
-    body = <Notice C={C} title="No custom resource definitions on this cluster" />;
+    body = builtins.loading ? (
+      <Notice C={C} busy title="Loading schemas">
+        Reading the kinds the API server serves.
+      </Notice>
+    ) : (
+      <Notice C={C} title="No schemas on this cluster">
+        No custom resource definitions, and the API server's kinds could not be read
+        {builtins.error ? `: ${builtins.error}` : '.'}
+      </Notice>
+    );
   } else {
     const toolbar = (
       <ListToolbar
         C={C}
         list={list}
         shown={shown}
-        total={schemas.length}
-        noun="schemas"
+        total={kinds.length}
+        noun="kinds"
         onClearFilters={filtering ? clearFilters : undefined}
         sortFields={SORT_FIELDS}
         groupFields={GROUP_FIELDS}
         exportFields={EXPORT_FIELDS}
-        exportName="CRD schemas"
+        exportName="Schema catalog"
       />
     );
     const groups = shown === 0 ? [] : list.groups.map(g => ({ name: g.name, schemas: g.rows }));
@@ -177,13 +232,12 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
       <>
         {toolbar}
         {groups.length === 0 && (
-          <Notice
-            C={C}
-            title={query ? `No schemas match “${q}”` : 'No schemas in this selection'}
-          />
+          <Notice C={C} title={query ? `No kinds match “${q}”` : 'No kinds in this selection'} />
         )}
         {groups.map(g => {
           const open = !closed[g.name];
+          // The project's release beside its heading, as Flux's catalog badges it.
+          const projectVersion = groupedByProject ? projects.get(g.name)?.version : null;
           return (
             <section key={g.name || 'all'} style={{ marginBottom: '26px' }}>
               {list.grouped && (
@@ -193,6 +247,24 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
                   count={g.schemas.length}
                   open={open}
                   onToggle={() => setClosed(s => ({ ...s, [g.name]: !s[g.name] }))}
+                  right={
+                    projectVersion ? (
+                      <span
+                        title={`${g.name} ${projectVersion}, as its CRDs record it`}
+                        style={{
+                          fontSize: '11px',
+                          fontFamily: MONO,
+                          color: C.accent,
+                          background: C.accentSoft,
+                          border: `1px solid ${C.accentBorder}`,
+                          borderRadius: '5px',
+                          padding: '1px 7px',
+                        }}
+                      >
+                        {projectVersion}
+                      </span>
+                    ) : undefined
+                  }
                 />
               )}
               {open &&
@@ -209,15 +281,10 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
                         key={schema.key}
                         C={C}
                         schema={schema}
-                        href={schemaURL(schema.crdName, schema.version)}
+                        href={version => schemaURL(schema.crdName, version)}
                         onOpen={
                           panelViable
-                            ? () =>
-                                setSelected({
-                                  crdName: schema.crdName,
-                                  version: schema.version,
-                                  kind: schema.kind,
-                                })
+                            ? version => openVersion(schema.crdName, schema.kind, version)
                             : undefined
                         }
                         expanded={!!expanded[schema.key]}
@@ -229,13 +296,14 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
                   <SchemaTable
                     C={C}
                     schemas={g.schemas}
-                    href={s => schemaURL(s.crdName, s.version)}
+                    href={(s, version) => schemaURL(s.crdName, version)}
                     onOpen={
                       panelViable
-                        ? s => setSelected({ crdName: s.crdName, version: s.version, kind: s.kind })
+                        ? (s, version) => openVersion(s.crdName, s.kind, version)
                         : undefined
                     }
                     showGroup={!groupedByApiGroup}
+                    showProject={!groupedByProject}
                     sort={list.sort}
                     onSort={list.sortBy}
                     sortable={SORTABLE}
@@ -250,16 +318,50 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
 
   return (
     <EvoPage
-      section="CRD Schemas"
-      title="Custom Resource Schemas"
+      section="Schema Catalog"
+      title="Schema Catalog"
       summary={
         filtering
-          ? `${shown} of ${schemas.length} schemas match`
-          : `${schemas.length} schemas · ${groupNames.length} API groups`
+          ? `${shown} of ${kinds.length} kinds match`
+          : `${projects.size} projects · ${kinds.length} kinds · ${schemas.length} schemas${
+              builtins.loading
+                ? ' · loading built-in kinds'
+                : builtins.error
+                ? ' · built-in kinds unavailable'
+                : ''
+            }`
       }
       actions={
         <>
-          <SearchBox C={C} value={q} onChange={setQ} placeholder="Filter kinds and groups" />
+          <SearchBox C={C} value={q} onChange={setQ} placeholder="Filter kinds and projects" />
+          <FilterSelect
+            C={C}
+            value={projectFilter}
+            onChange={setProjectFilter}
+            label="Filter by project"
+            icon={<FolderIcon size={14} stroke={C.textDim} />}
+            options={[
+              { value: 'all', label: 'All projects' },
+              ...Array.from(projects.values()).map(p => ({
+                value: p.name,
+                label: `${p.name} (${p.kinds})`,
+              })),
+            ]}
+          />
+          <FilterSelect
+            C={C}
+            value={typeFilter}
+            onChange={setTypeFilter}
+            label="Filter by type"
+            icon={<ScopeIcon stroke={C.textDim} />}
+            options={[
+              { value: 'all', label: 'All types' },
+              ...KIND_TYPES.map(type => ({
+                value: type,
+                label: `${KIND_TYPE_LABEL[type]} (${kinds.filter(k => k.type === type).length})`,
+              })),
+            ]}
+          />
           <FilterSelect
             C={C}
             value={groupFilter}
@@ -270,7 +372,7 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
               { value: 'all', label: 'All API groups' },
               ...groupNames.map(name => ({
                 value: name,
-                label: `${name} (${schemas.filter(s => s.group === name).length})`,
+                label: `${name} (${kinds.filter(s => s.group === name).length})`,
               })),
             ]}
           />

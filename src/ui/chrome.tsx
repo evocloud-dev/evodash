@@ -98,7 +98,12 @@ export const evoCss = (C: EvoCloudPalette) => `
 .evo-openlink:hover { background: ${C.controlActive}; color: ${C.gold}; }
 .evo-navcard:hover { border-color: ${C.brandBorder}; background: ${C.surfaceHover}; }
 .evo-navcard:hover .evo-navcard-title { color: ${C.brand}; }
-.evo-navcard, .evo-navcard:hover { text-decoration: none; color: inherit; }
+/* The whole card is the link, so nothing in it underlines: an underline says
+   only that text is clickable. Scoped under .evo-root to outrank the a:hover rule. */
+.evo-root .evo-navcard, .evo-root .evo-navcard:hover { text-decoration: none; color: inherit; }
+.evo-root a.evo-navcard-title:hover { text-decoration: none; }
+/* !important because the chip's resting colours are inline, which outrank any rule. */
+.evo-root a.evo-verchip:hover { text-decoration: none; background: ${C.controlActive} !important; color: ${C.text} !important; }
 .evo-root :focus-visible { outline: 2px solid ${C.brand}; outline-offset: 2px; }
 @keyframes evo-pulse { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
 @keyframes evo-spin { to { transform: rotate(360deg) } }
@@ -1591,7 +1596,7 @@ export function SortHeader({
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: '4px',
+        gap: '5px',
         justifyContent:
           align === 'right' ? 'flex-end' : align === 'center' ? 'center' : 'flex-start',
         minWidth: 0,
@@ -1607,18 +1612,18 @@ export function SortHeader({
     >
       <span style={CLIP}>{label}</span>
       <svg
-        width="9"
-        height="9"
+        width="13"
+        height="13"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="3"
+        strokeWidth="2.6"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden
         style={{
           flex: 'none',
-          opacity: active ? 1 : 0.35,
+          opacity: active ? 1 : 0.6,
           transform: active && dir === 'desc' ? 'rotate(180deg)' : undefined,
         }}
       >

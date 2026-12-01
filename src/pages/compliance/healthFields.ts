@@ -67,15 +67,16 @@ function idParts(id: string): [string, number] {
 }
 
 /**
- * Worst first as one sortable string: failing before passing before skipped,
- * then by severity, then by how many findings (more first), then by ID.
+ * Severity order as one sortable string: Critical first, then within a
+ * severity failing before passing before skipped, then by how many findings
+ * (more first), then by ID.
  */
-export function worstFirstKey(r: CheckResult): string {
+export function severityKey(r: CheckResult): string {
   const status = r.status === 'failed' ? 0 : r.status === 'passed' ? 1 : 2;
   const sev = HEALTH_SEVERITY_ORDER.indexOf(checkSeverity(r));
   const many = String(99999 - Math.min(r.findings.length, 99999)).padStart(5, '0');
   const [prefix, n] = idParts(r.id);
-  return `${status}${sev}${r.status === 'failed' ? many : '00000'}${prefix}${String(n).padStart(4, '0')}`;
+  return `${sev}${status}${r.status === 'failed' ? many : '00000'}${prefix}${String(n).padStart(4, '0')}`;
 }
 
 export interface HealthFilter {
@@ -104,20 +105,15 @@ export function matchesCheck(r: CheckResult, f: HealthFilter): boolean {
 }
 
 export const HEALTH_SORT_FIELDS: SortField<CheckResult>[] = [
-  { key: 'worst', label: 'Worst first', value: worstFirstKey },
   // Natural order, so POD010 comes after POD002.
   { key: 'id', label: 'Check ID', value: r => r.id },
   { key: 'name', label: 'Name', value: r => r.name },
-  {
-    key: 'severity',
-    label: 'Severity',
-    value: r => HEALTH_SEVERITY_ORDER.indexOf(checkSeverity(r)),
-  },
+  { key: 'severity', label: 'Severity', value: severityKey },
   { key: 'section', label: 'Section', value: r => r.section },
   { key: 'findings', label: 'Findings', value: r => r.findings.length, firstDir: 'desc' },
 ];
 
-export const DEFAULT_HEALTH_SORT: SortState = { key: 'worst', dir: 'asc' };
+export const DEFAULT_HEALTH_SORT: SortState = { key: 'severity', dir: 'asc' };
 
 export const HEALTH_GROUP_FIELDS: GroupField<CheckResult>[] = [
   { key: 'section', label: 'Section', value: r => r.section },

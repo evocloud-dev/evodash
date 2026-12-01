@@ -56,17 +56,17 @@ const policies = [
 const field = (key: string) => POLICY_SORT_FIELDS.find(f => f.key === key);
 
 describe('policies', () => {
-  it('sorts worst first: failing by score, then the rest by severity', () => {
-    const titles = sortRows(sortPolicies(policies), field('worst'), 'asc').map(p => p.meta.title);
+  it('sorts by severity, failing first within a severity', () => {
+    const titles = sortRows(sortPolicies(policies), field('severity'), 'desc').map(
+      p => p.meta.title
+    );
     expect(titles).toEqual([
-      'Medium most',
-      'High half',
       'Critical passing',
+      'High half',
+      'Medium most',
       'Unchecked',
       'Low passing',
     ]);
-    // The same order sortPolicies gives on its own.
-    expect(sortPolicies(policies).map(p => p.meta.title)).toEqual(titles);
   });
 
   it('groups by severity in severity order, not alphabetically', () => {
@@ -116,12 +116,12 @@ describe('failing resources', () => {
     offender('api', 'shop', 'High', false),
   ];
 
-  it('sorts worst first: workloads before system, then by severity', () => {
-    const worst = RESOURCE_SORT_FIELDS.find(f => f.key === 'worst');
-    expect(sortRows(offenders, worst, 'asc').map(o => o.resource.name)).toEqual([
+  it('sorts by severity, workloads before system within a severity', () => {
+    const severity = RESOURCE_SORT_FIELDS.find(f => f.key === 'severity');
+    expect(sortRows(offenders, severity, 'desc').map(o => o.resource.name)).toEqual([
       'api',
-      'web',
       'kube-proxy',
+      'web',
     ]);
   });
 

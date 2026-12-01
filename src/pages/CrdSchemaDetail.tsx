@@ -6,7 +6,7 @@
  * searchable field tree rather than on the CRD object itself. Headlamp's own CRD
  * page shows the resource; this shows the schema inside it.
  *
- * Reached from the schema index at /evocloud/crd-schemas, keyed by the CRD's
+ * Reached from the schema index at /evocloud/schema-catalog, keyed by the CRD's
  * name and one of its versions, because a version is the unit of contract — see
  * crdSchemas/model.ts.
  *
@@ -19,7 +19,8 @@
 import { K8s, Router } from '@kinvolk/headlamp-plugin/lib';
 import React from 'react';
 import { Link as RouterLink, useHistory, useParams } from 'react-router-dom';
-import { fieldsOf, manifestStub } from '../k8s/crdSchema';
+import { countFields, fieldsOf, manifestStub } from '../k8s/crdSchema';
+import { jsonSchemaFileName, toJsonSchema, yamlModeline } from '../k8s/jsonSchema';
 import {
   age,
   Chip,
@@ -29,6 +30,7 @@ import {
   FilterSelect,
   GhostButton,
   isForbidden,
+  isNotFound,
   KeyValues,
   MONO,
   Mono,
@@ -38,10 +40,21 @@ import {
   SearchBox,
   usePalette,
 } from '../ui/chrome';
+import { download } from '../ui/listView';
 import { revealSection } from '../ui/reveal';
-import { buildSchemaViews, countTree, pruneFields, versionsOf } from './crdSchemas/model';
+import {
+  apiVersionOf,
+  buildBuiltinViews,
+  buildSchemaViews,
+  countTree,
+  groupLabel,
+  pruneFields,
+  versionsOf,
+} from './crdSchemas/model';
+import { sourceDetails } from './crdSchemas/projects';
 import { CRD_SCHEMAS_ROUTE, schemaURL } from './crdSchemas/routes';
 import { SchemaTree } from './crdSchemas/SchemaTree';
+import { useBuiltinResources, useBuiltinSchema } from './crdSchemas/useBuiltins';
 
 // Via the namespace, not `lib/lib/router` — see the note in ui/chrome.tsx.
 const { createRouteURL } = Router;
@@ -101,12 +114,48 @@ export default function CrdSchemaDetail({
   const crd = crdQuery.data;
   const error = crdQuery.error;
 
-  const versions = React.useMemo(() => {
-    const built = buildSchemaViews(crd ? [crd as any] : null);
-    return versionsOf(built, name);
-  }, [crd, name]);
+  // No CRD by this name: it may be a kind the API server serves itself — Pod,
+  // Deployment — which the catalog lists under the same `plural.group` ids.
+  // Discovery is only read once the CRD lookup has come back empty.
+  const builtinMode = !crd && isNotFound(error);
+  const builtins = useBuiltinResources(builtinMode);
 
-  const schema = versions.find(v => v.version === version);
+  const versions = React.useMemo(() => {
+    const built = builtinMode
+      ? buildBuiltinViews(builtins.resources, builtins.kubernetesVersion, new Set())
+      : buildSchemaViews(crd ? [crd as any] : null);
+    return versionsOf(built, name);
+  }, [crd, name, builtinMode, builtins.resources, builtins.kubernetesVersion]);
+
+  const selected = versions.find(v => v.version === version);
+
+  // A built-in's schema is fetched now, for the version on screen.
+  const builtinSchema = useBuiltinSchema(builtinMode && selected ? selected : null);
+  const schema = React.useMemo(
+    () =>
+      selected?.builtin && builtinSchema.schema
+        ? {
+            ...selected,
+            schema: builtinSchema.schema,
+            fieldCount: countFields(builtinSchema.schema),
+          }
+        : selected,
+    [selected, builtinSchema.schema]
+  );
+  // Built once per version on screen; Pod's runs to a few hundred kilobytes.
+  const jsonSchemaFile = React.useMemo(() => {
+    if (!schema?.schema) {
+      return null;
+    }
+    const name = jsonSchemaFileName(schema.kind, schema.group, schema.version);
+    return {
+      name,
+      modeline: yamlModeline(name),
+      text: JSON.stringify(toJsonSchema(schema.schema, schema.kind, apiVersionOf(schema)), null, 2),
+    };
+  }, [schema]);
+  const schemaLoading = !!selected?.builtin && builtinSchema.loading;
+  const schemaError = selected?.builtin ? builtinSchema.error : null;
 
   const fields = React.useMemo(() => fieldsOf(schema?.schema), [schema?.schema]);
   const shown = React.useMemo(() => pruneFields(fields, q), [fields, q]);
@@ -150,10 +199,15 @@ export default function CrdSchemaDetail({
         Reading a schema needs get access on <Code>{name}</Code>.
       </Notice>
     );
-  } else if (error || !crd) {
+  } else if (builtinMode && builtins.loading) {
+    body = <Notice C={C} busy title="Loading schema" />;
+  } else if ((error && !builtinMode) || versions.length === 0) {
     body = (
       <Notice C={C} title="No such definition on this cluster">
-        Nothing is installed under <Code>{name}</Code>.
+        Nothing is installed under <Code>{name}</Code>
+        {builtinMode && builtins.error
+          ? `, and the API server's kinds could not be read: ${builtins.error}`
+          : '.'}
       </Notice>
     );
   } else if (!schema) {
@@ -180,7 +234,7 @@ export default function CrdSchemaDetail({
               <KeyValues
                 C={C}
                 rows={[
-                  { k: 'group', v: schema.group, color: C.textValue },
+                  { k: 'group', v: groupLabel(schema.group), color: C.textValue },
                   {
                     k: 'versions',
                     v: versions.map(v => `${v.version}${v.storage ? ' (storage)' : ''}`).join(', '),
@@ -198,20 +252,64 @@ export default function CrdSchemaDetail({
                     color: C.textValue,
                   },
                   { k: 'categories', v: schema.categories.join(', ') || '—', color: C.textValue },
-                  { k: 'installed', v: age(schema.created), color: C.textValue },
+                  // A built-in has no CRD object to date or to link to.
+                  ...(schema.builtin
+                    ? []
+                    : [
+                        { k: 'installed', v: age(schema.created), color: C.textValue },
+                        {
+                          k: 'resource',
+                          v: (
+                            <RouterLink
+                              to={createRouteURL(
+                                K8s.ResourceClasses.CustomResourceDefinition.detailsRoute,
+                                { name: schema.crdName }
+                              )}
+                            >
+                              {schema.crdName}
+                            </RouterLink>
+                          ),
+                        },
+                      ]),
+                ]}
+              />
+            </div>
+          </Panel>
+
+          {/*
+            Where the definition came from: the closest the cluster comes to the
+            repository-and-commit line schemas.fluxoperator.dev shows. Read from
+            the labels and annotations the installer left on the CRD, so a CRD
+            applied by hand has little to say beyond its project.
+          */}
+          <Panel C={C} caption="Source">
+            <div style={{ padding: '13px 14px' }}>
+              <KeyValues
+                C={C}
+                rows={[
                   {
-                    k: 'resource',
-                    v: (
-                      <RouterLink
-                        to={createRouteURL(
-                          K8s.ResourceClasses.CustomResourceDefinition.detailsRoute,
-                          { name: schema.crdName }
-                        )}
-                      >
-                        {schema.crdName}
-                      </RouterLink>
-                    ),
+                    k: 'project',
+                    v: schema.projectVersion
+                      ? `${schema.project} ${schema.projectVersion}`
+                      : schema.project,
+                    color: C.textValue,
                   },
+                  {
+                    k: 'installed by',
+                    v: schema.source ?? 'Nothing on the definition says',
+                    color: schema.source ? C.textValue : C.textDimmer,
+                  },
+                  ...sourceDetails(schema.tags).map(row => ({
+                    k: row.k.toLowerCase(),
+                    v: row.href ? (
+                      <a href={row.href} target="_blank" rel="noopener noreferrer">
+                        {row.v}
+                      </a>
+                    ) : (
+                      row.v
+                    ),
+                    color: C.textValue,
+                  })),
                 ]}
               />
             </div>
@@ -237,6 +335,82 @@ export default function CrdSchemaDetail({
               {manifestStub(schema.group, schema.version, schema.kind, schema.namespaced)}
             </pre>
           </Panel>
+
+          {/*
+            The schema as a file an editor can check YAML against while it is
+            being written — what schemas.fluxoperator.dev publishes per kind,
+            made here from the cluster's own copy so it matches what this
+            cluster will accept.
+          */}
+          {jsonSchemaFile && (
+            <Panel
+              C={C}
+              caption="Check your YAML while you type"
+              right={
+                <CopyButton
+                  C={C}
+                  value={jsonSchemaFile.text}
+                  label={`the ${schema.kind} JSON Schema`}
+                />
+              }
+            >
+              <div style={{ padding: '13px 14px', display: 'grid', gap: '10px' }}>
+                <div style={{ fontSize: '12.5px', color: C.textMuted, lineHeight: 1.55 }}>
+                  Writing a {schema.kind} YAML file by hand? Your editor can underline typos and
+                  fields that don&rsquo;t exist, before you apply it.
+                </div>
+                <div style={{ fontSize: '12.5px', color: C.textValue, lineHeight: 1.55 }}>
+                  1. Download this file into the same folder as your YAML file.
+                </div>
+                <div>
+                  <GhostButton
+                    C={C}
+                    onClick={() =>
+                      download(jsonSchemaFile.name, jsonSchemaFile.text, 'application/json')
+                    }
+                    title={`Save ${jsonSchemaFile.name}`}
+                  >
+                    Download {jsonSchemaFile.name}
+                  </GhostButton>
+                </div>
+                <div style={{ fontSize: '12.5px', color: C.textValue, lineHeight: 1.55 }}>
+                  2. Paste this line at the very top of your YAML file.
+                </div>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    background: C.surfaceSunken,
+                    border: `1px solid ${C.border}`,
+                    borderRadius: '6px',
+                    padding: '6px 8px',
+                    minWidth: 0,
+                  }}
+                >
+                  {/* Wrapped, not scrolled: the whole line should be readable at once. */}
+                  <code
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      whiteSpace: 'pre-wrap',
+                      wordBreak: 'break-all',
+                      fontFamily: MONO,
+                      fontSize: '11.5px',
+                      color: C.textValue,
+                    }}
+                  >
+                    {jsonSchemaFile.modeline}
+                  </code>
+                  <CopyButton C={C} value={jsonSchemaFile.modeline} label="the line" />
+                </div>
+                <div style={{ fontSize: '11.5px', color: C.textDimmer, lineHeight: 1.5 }}>
+                  Works in VS Code (with the YAML extension), Zed, and other editors that use the
+                  YAML language server.
+                </div>
+              </div>
+            </Panel>
+          )}
         </div>
 
         <Panel
@@ -252,13 +426,27 @@ export default function CrdSchemaDetail({
                 fontFamily: MONO,
               }}
             >
-              {searching
+              {schemaLoading || schemaError
+                ? ''
+                : searching
                 ? `${countTree(shown)} of ${schema.fieldCount} match`
                 : `${schema.fieldCount} fields · type .path to search by path`}
             </span>
           }
         >
-          {fields.length === 0 ? (
+          {schemaLoading ? (
+            <div style={{ padding: '14px' }}>
+              <Notice C={C} busy title="Loading schema">
+                Fetching the {apiVersionOf(schema)} OpenAPI document from the API server.
+              </Notice>
+            </div>
+          ) : schemaError ? (
+            <div style={{ padding: '14px' }}>
+              <Notice C={C} title="Could not load this schema">
+                {schemaError}
+              </Notice>
+            </div>
+          ) : fields.length === 0 ? (
             <div style={{ padding: '20px 14px', fontSize: '12.5px', color: C.textMuted }}>
               This version publishes no structural schema, so the API server accepts any content
               under <Code>spec</Code>.
@@ -322,7 +510,7 @@ export default function CrdSchemaDetail({
         C={C}
         onClick={() => setShowRaw(v => !v)}
         active={showRaw}
-        title="The OpenAPI v3 schema as the CRD publishes it"
+        title="The OpenAPI v3 schema as the cluster publishes it"
       >
         Raw schema
       </GhostButton>
@@ -367,15 +555,13 @@ export default function CrdSchemaDetail({
 
   return (
     <EvoPage
-      section="CRD Schemas"
+      section="Schema Catalog"
       sectionRoute={CRD_SCHEMAS_ROUTE}
       title={schema?.kind ?? name}
       summary={
         schema ? (
           <>
-            <Mono C={C}>
-              {schema.group}/{schema.version}
-            </Mono>
+            <Mono C={C}>{apiVersionOf(schema)}</Mono>
             {'  ·  '}
             {schema.namespaced ? 'Namespaced' : 'Cluster-scoped'}
             {'  ·  '}

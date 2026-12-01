@@ -200,7 +200,8 @@ export function manifestStub(
   namespaced: boolean
 ): string {
   const lines = [
-    `apiVersion: ${group}/${version}`,
+    // The core group has no name: a Pod is `apiVersion: v1`.
+    `apiVersion: ${group ? `${group}/${version}` : version}`,
     `kind: ${kind}`,
     'metadata:',
     '  name: example',

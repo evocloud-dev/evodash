@@ -97,7 +97,7 @@ export function AppCard({
             />
             {app.restricted && (
               <span
-                title="Network restricted — reachable from inside the cluster network only"
+                title="Internal URL — reachable from inside the cluster network only"
                 style={{
                   display: 'flex',
                   alignItems: 'center',

@@ -140,7 +140,8 @@ export function useListView<R>({
 
 /* ----------------------------------------------------------------- export */
 
-function download(name: string, text: string, type: string) {
+/** Hand the browser a file to save, made from text in memory. */
+export function download(name: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement('a');
   a.href = url;
@@ -285,42 +286,6 @@ export function ExportMenu<R>({
 
 /* ---------------------------------------------------------------- toolbar */
 
-function SortDirButton({
-  C,
-  dir,
-  onClick,
-}: {
-  C: EvoCloudPalette;
-  dir: 'asc' | 'desc';
-  onClick: () => void;
-}) {
-  const label = dir === 'asc' ? 'Ascending' : 'Descending';
-  return (
-    <GhostButton
-      C={C}
-      onClick={onClick}
-      title={`${label}. Click to reverse`}
-      ariaLabel={`Sort direction: ${label.toLowerCase()}`}
-    >
-      <svg
-        width="13"
-        height="13"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke={C.textDim}
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        style={{ transform: dir === 'desc' ? 'scaleY(-1)' : undefined }}
-        aria-hidden
-      >
-        <path d="M12 19V5" />
-        <polyline points="6 11 12 5 18 11" />
-      </svg>
-    </GhostButton>
-  );
-}
-
 /**
  * The row above a list: how many match, then group, sort, export and view.
  *
@@ -412,13 +377,6 @@ export function ListToolbar<R>({
         }}
         label="Sort by"
         options={sortFields.map(f => ({ value: f.key, label: `Sort: ${f.label}` }))}
-      />
-      <SortDirButton
-        C={C}
-        dir={list.sort.dir}
-        onClick={() =>
-          list.setSort({ key: list.sort.key, dir: list.sort.dir === 'asc' ? 'desc' : 'asc' })
-        }
       />
       {exportFields && exportName && (
         <ExportMenu C={C} name={exportName} rows={list.sorted} fields={exportFields} />
