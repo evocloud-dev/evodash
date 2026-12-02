@@ -11,6 +11,7 @@ import {
   fetchKubernetesVersion,
 } from '../../k8s/builtinSchemas';
 import { OpenAPIV3Schema } from '../../k8s/crdSchema';
+import { fetchWorkloads, Workload } from '../../k8s/workloads';
 
 export interface BuiltinsState {
   resources: BuiltinResource[];
@@ -66,6 +67,45 @@ export function useBuiltinResources(enabled = true): BuiltinsState {
     };
   }, [enabled]);
   return state;
+}
+
+/**
+ * The cluster's workloads, kept for a minute: the catalog and its side panel
+ * both ask, and a minute is short enough that an upgrade shows on the next
+ * visit. A failure is not kept.
+ */
+let workloadsCache: { at: number; promise: Promise<Workload[]> } | null = null;
+
+function loadWorkloads(): Promise<Workload[]> {
+  if (!workloadsCache || Date.now() - workloadsCache.at > 60_000) {
+    const promise = fetchWorkloads();
+    workloadsCache = { at: Date.now(), promise };
+    promise.catch(() => (workloadsCache = null));
+  }
+  return workloadsCache.promise;
+}
+
+/**
+ * Every Deployment, DaemonSet and StatefulSet, for reading versions off their
+ * images; empty until loaded, and empty for good when they cannot be listed,
+ * since a missing version badge is all that costs.
+ */
+export function useWorkloads(enabled: boolean): Workload[] {
+  const [workloads, setWorkloads] = React.useState<Workload[]>([]);
+  React.useEffect(() => {
+    if (!enabled) {
+      return;
+    }
+    let live = true;
+    loadWorkloads().then(
+      list => live && setWorkloads(list),
+      () => live && setWorkloads([])
+    );
+    return () => {
+      live = false;
+    };
+  }, [enabled]);
+  return workloads;
 }
 
 export interface BuiltinSchemaState {

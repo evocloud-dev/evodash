@@ -49,9 +49,10 @@ import {
   SORT_FIELDS,
 } from './crdSchemas/model';
 import { schemaURL } from './crdSchemas/routes';
+import { runningVersions } from './crdSchemas/runningVersions';
 import { SchemaCard } from './crdSchemas/SchemaCard';
 import { SchemaTable } from './crdSchemas/SchemaTable';
-import { useBuiltinResources } from './crdSchemas/useBuiltins';
+import { useBuiltinResources, useWorkloads } from './crdSchemas/useBuiltins';
 
 const ScopeIcon = ({ stroke }: { stroke: string }) => (
   <svg
@@ -124,6 +125,20 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
   // One entry per kind, its versions folded in — what the list shows.
   const kinds = React.useMemo(() => buildKindViews(schemas), [schemas]);
   const projects = React.useMemo(() => projectsOf(kinds), [kinds]);
+  // Projects whose CRDs record no version get one from the programs they run,
+  // so the workloads are only read when there is such a project.
+  const unversioned = React.useMemo(
+    () =>
+      Array.from(projects.values())
+        .filter(p => !p.version)
+        .map(p => p.name),
+    [projects]
+  );
+  const workloads = useWorkloads(unversioned.length > 0);
+  const running = React.useMemo(
+    () => runningVersions(unversioned, workloads),
+    [unversioned, workloads]
+  );
   const groupNames = React.useMemo(() => groupsOf(schemas), [schemas]);
 
   // By kind: the tie-break for whatever the reader sorts by.
@@ -237,7 +252,12 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
         {groups.map(g => {
           const open = !closed[g.name];
           // The project's release beside its heading, as Flux's catalog badges it.
-          const projectVersion = groupedByProject ? projects.get(g.name)?.version : null;
+          const recorded = groupedByProject ? projects.get(g.name)?.version : null;
+          const fromRunning = groupedByProject && !recorded ? running.get(g.name) : undefined;
+          const projectVersion = recorded || fromRunning?.version;
+          const versionTitle = fromRunning
+            ? `${g.name} ${fromRunning.version}, read from ${fromRunning.from}. Its CRDs record no version.`
+            : `${g.name} ${projectVersion}, as its CRDs record it`;
           return (
             <section key={g.name || 'all'} style={{ marginBottom: '26px' }}>
               {list.grouped && (
@@ -250,7 +270,7 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
                   right={
                     projectVersion ? (
                       <span
-                        title={`${g.name} ${projectVersion}, as its CRDs record it`}
+                        title={versionTitle}
                         style={{
                           fontSize: '11px',
                           fontFamily: MONO,
