@@ -52,7 +52,8 @@ const KNOWN_PROJECTS: [RegExp, string][] = [
   [/(^|\.)cluster\.x-k8s\.io$/, 'Cluster API'],
 ];
 
-function known(value: string | undefined): string | undefined {
+/** The display name a label value, group or image path names, if any. */
+export function known(value: string | undefined): string | undefined {
   if (!value) {
     return undefined;
   }

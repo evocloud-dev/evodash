@@ -53,8 +53,9 @@ import {
 } from './crdSchemas/model';
 import { sourceDetails } from './crdSchemas/projects';
 import { CRD_SCHEMAS_ROUTE, schemaURL } from './crdSchemas/routes';
+import { runningVersionOf } from './crdSchemas/runningVersions';
 import { SchemaTree } from './crdSchemas/SchemaTree';
-import { useBuiltinResources, useBuiltinSchema } from './crdSchemas/useBuiltins';
+import { useBuiltinResources, useBuiltinSchema, useWorkloads } from './crdSchemas/useBuiltins';
 
 // Via the namespace, not `lib/lib/router` — see the note in ui/chrome.tsx.
 const { createRouteURL } = Router;
@@ -154,6 +155,14 @@ export default function CrdSchemaDetail({
       text: JSON.stringify(toJsonSchema(schema.schema, schema.kind, apiVersionOf(schema)), null, 2),
     };
   }, [schema]);
+  // A CRD that records no version of its project: read it off the project's
+  // running program instead, as the catalog's heading does.
+  const unversioned = !!schema && !schema.projectVersion;
+  const workloads = useWorkloads(unversioned);
+  const running = React.useMemo(
+    () => (unversioned && schema ? runningVersionOf(schema.project, workloads) : null),
+    [unversioned, schema, workloads]
+  );
   const schemaLoading = !!selected?.builtin && builtinSchema.loading;
   const schemaError = selected?.builtin ? builtinSchema.error : null;
 
@@ -291,9 +300,12 @@ export default function CrdSchemaDetail({
                     k: 'project',
                     v: schema.projectVersion
                       ? `${schema.project} ${schema.projectVersion}`
+                      : running
+                      ? `${schema.project} ${running.version}`
                       : schema.project,
                     color: C.textValue,
                   },
+                  ...(running ? [{ k: 'version from', v: running.from, color: C.textValue }] : []),
                   {
                     k: 'installed by',
                     v: schema.source ?? 'Nothing on the definition says',
