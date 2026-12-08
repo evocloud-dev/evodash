@@ -40,7 +40,7 @@ import {
   SearchBox,
   usePalette,
 } from '../ui/chrome';
-import { download } from '../ui/listView';
+import { DownloadButton } from '../ui/listView';
 import { revealSection } from '../ui/reveal';
 import {
   apiVersionOf,
@@ -386,19 +386,15 @@ export default function CrdSchemaDetail({
                   fields that don&rsquo;t exist, before you apply it.
                 </div>
                 <div style={{ fontSize: '12.5px', color: C.textValue, lineHeight: 1.55 }}>
-                  1. Download this file into the same folder as your YAML file.
+                  1. Download <Code>{jsonSchemaFile.name}</Code> and put it in the same folder as
+                  your YAML file.
                 </div>
-                <div>
-                  <GhostButton
-                    C={C}
-                    onClick={() =>
-                      download(jsonSchemaFile.name, jsonSchemaFile.text, 'application/json')
-                    }
-                    title={`Save ${jsonSchemaFile.name}`}
-                  >
-                    Download {jsonSchemaFile.name}
-                  </GhostButton>
-                </div>
+                <DownloadButton
+                  C={C}
+                  name={jsonSchemaFile.name}
+                  text={jsonSchemaFile.text}
+                  type="application/json"
+                />
                 <div style={{ fontSize: '12.5px', color: C.textValue, lineHeight: 1.55 }}>
                   2. Paste this line at the very top of your YAML file.
                 </div>
