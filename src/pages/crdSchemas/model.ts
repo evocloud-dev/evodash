@@ -298,7 +298,12 @@ export interface ProjectSummary {
   name: string;
   /** The release most of its CRDs report — see {@link commonVersion}. */
   version: string | null;
+  /** The newest API version of its kinds. Every kind has one, so this is never missing. */
+  apiVersion: string;
   kinds: number;
+  /** Its API groups and its CRDs' labels: what finding its running program goes by. */
+  groups: string[];
+  tags: CrdTags[];
 }
 
 /** Each project present, alphabetically, with its version and how many kinds it has. */
@@ -315,7 +320,10 @@ export function projectsOf(kinds: KindView[]): Map<string, ProjectSummary> {
       out.set(name, {
         name,
         version: commonVersion(list.map(k => k.projectVersion)),
+        apiVersion: [...list].sort(compareVersions)[0].version,
         kinds: list.length,
+        groups: Array.from(new Set(list.map(k => k.group))),
+        tags: list.map(k => k.tags),
       });
     });
   return out;

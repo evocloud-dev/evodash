@@ -106,7 +106,13 @@ describe('projectsOf', () => {
     );
     const projects = projectsOf(kinds);
     expect(Array.from(projects.keys())).toEqual(['KubeVela', 'Kyverno']);
-    expect(projects.get('Kyverno')).toEqual({ name: 'Kyverno', version: '3.8.2', kinds: 3 });
+    expect(projects.get('Kyverno')).toMatchObject({
+      name: 'Kyverno',
+      version: '3.8.2',
+      apiVersion: 'v1',
+      kinds: 3,
+      groups: ['kyverno.io', 'wgpolicyk8s.io', 'policies.kyverno.io'],
+    });
     expect(projects.get('KubeVela')?.version).toBeNull();
   });
 });

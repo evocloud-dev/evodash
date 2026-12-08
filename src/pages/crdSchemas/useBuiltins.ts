@@ -3,6 +3,7 @@
  * detail view. See k8s/builtinSchemas.ts for what is read and why the schemas
  * wait until a kind is opened.
  */
+import { request } from '@kinvolk/headlamp-plugin/lib/ApiProxy';
 import React from 'react';
 import {
   BuiltinResource,
@@ -10,8 +11,12 @@ import {
   fetchDiscovery,
   fetchKubernetesVersion,
 } from '../../k8s/builtinSchemas';
+import { fetchControllers } from '../../k8s/controllers';
 import { OpenAPIV3Schema } from '../../k8s/crdSchema';
-import { fetchWorkloads, Workload } from '../../k8s/workloads';
+import { fetchHelmReleases } from '../../k8s/helmReleases';
+import { fetchWorkloads } from '../../k8s/workloads';
+import { RecordedProject, recordedProjects } from './projects';
+import type { Programs } from './runningVersions';
 
 export interface BuiltinsState {
   resources: BuiltinResource[];
@@ -70,42 +75,84 @@ export function useBuiltinResources(enabled = true): BuiltinsState {
 }
 
 /**
- * The cluster's workloads, kept for a minute: the catalog and its side panel
- * both ask, and a minute is short enough that an upgrade shows on the next
- * visit. A failure is not kept.
+ * The list, or an empty one when it cannot be read or takes too long: no
+ * permission, or a cluster without Flux. So waiting on it always ends.
  */
-let workloadsCache: { at: number; promise: Promise<Workload[]> } | null = null;
-
-function loadWorkloads(): Promise<Workload[]> {
-  if (!workloadsCache || Date.now() - workloadsCache.at > 60_000) {
-    const promise = fetchWorkloads();
-    workloadsCache = { at: Date.now(), promise };
-    promise.catch(() => (workloadsCache = null));
-  }
-  return workloadsCache.promise;
+function orEmpty<T>(list: Promise<T[]>): Promise<T[]> {
+  const late = new Promise<T[]>(resolve => setTimeout(() => resolve([]), 10_000));
+  return Promise.race([list, late]).catch(() => []);
 }
 
 /**
- * Every Deployment, DaemonSet and StatefulSet, for reading versions off their
- * images; empty until loaded, and empty for good when they cannot be listed,
- * since a missing version badge is all that costs.
+ * What is running, who runs what and what Flux installed, kept for a minute:
+ * the catalog and its side panel both ask, and a minute is short enough that an
+ * upgrade shows on the next visit.
  */
-export function useWorkloads(enabled: boolean): Workload[] {
-  const [workloads, setWorkloads] = React.useState<Workload[]>([]);
+let programsCache: { at: number; promise: Promise<Programs> } | null = null;
+
+function loadPrograms(): Promise<Programs> {
+  if (!programsCache || Date.now() - programsCache.at > 60_000) {
+    const promise = Promise.all([
+      orEmpty(fetchWorkloads()),
+      orEmpty(fetchHelmReleases()),
+      orEmpty(fetchControllers()),
+    ]).then(([workloads, releases, controllers]) => ({ workloads, releases, controllers }));
+    programsCache = { at: Date.now(), promise };
+  }
+  return programsCache.promise;
+}
+
+/** Every CRD's labels, without the schemas: kilobytes where the full list is megabytes. */
+async function fetchProjects(): Promise<Map<string, RecordedProject>> {
+  const list = await request('/apis/apiextensions.k8s.io/v1/customresourcedefinitions', {
+    headers: { Accept: 'application/json;as=PartialObjectMetadataList;g=meta.k8s.io;v=v1' },
+  });
+  return recordedProjects(
+    (list?.items ?? []).map(
+      (i: { metadata: { name: string; labels?: object; annotations?: object } }) => ({
+        name: i.metadata.name,
+        tags: { ...i.metadata.labels, ...i.metadata.annotations },
+      })
+    )
+  );
+}
+
+/**
+ * Every project on the cluster, for a page that loaded only one CRD; null until
+ * loaded. Empty when it cannot be read, leaving that CRD to speak for itself.
+ */
+export function useProjects(enabled: boolean): Map<string, RecordedProject> | null {
+  const [projects, setProjects] = React.useState<Map<string, RecordedProject> | null>(null);
   React.useEffect(() => {
     if (!enabled) {
       return;
     }
     let live = true;
-    loadWorkloads().then(
-      list => live && setWorkloads(list),
-      () => live && setWorkloads([])
+    fetchProjects().then(
+      loaded => live && setProjects(loaded),
+      () => live && setProjects(new Map())
     );
     return () => {
       live = false;
     };
   }, [enabled]);
-  return workloads;
+  return projects;
+}
+
+/** The cluster's programs, for reading versions off; null until loaded. */
+export function usePrograms(enabled: boolean): Programs | null {
+  const [programs, setPrograms] = React.useState<Programs | null>(null);
+  React.useEffect(() => {
+    if (!enabled) {
+      return;
+    }
+    let live = true;
+    loadPrograms().then(loaded => live && setPrograms(loaded));
+    return () => {
+      live = false;
+    };
+  }, [enabled]);
+  return programs;
 }
 
 export interface BuiltinSchemaState {

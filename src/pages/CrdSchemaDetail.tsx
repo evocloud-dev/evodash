@@ -55,7 +55,12 @@ import { sourceDetails } from './crdSchemas/projects';
 import { CRD_SCHEMAS_ROUTE, schemaURL } from './crdSchemas/routes';
 import { runningVersionOf } from './crdSchemas/runningVersions';
 import { SchemaTree } from './crdSchemas/SchemaTree';
-import { useBuiltinResources, useBuiltinSchema, useWorkloads } from './crdSchemas/useBuiltins';
+import {
+  useBuiltinResources,
+  useBuiltinSchema,
+  usePrograms,
+  useProjects,
+} from './crdSchemas/useBuiltins';
 
 // Via the namespace, not `lib/lib/router` — see the note in ui/chrome.tsx.
 const { createRouteURL } = Router;
@@ -155,14 +160,23 @@ export default function CrdSchemaDetail({
       text: JSON.stringify(toJsonSchema(schema.schema, schema.kind, apiVersionOf(schema)), null, 2),
     };
   }, [schema]);
-  // A CRD that records no version of its project: read it off the project's
-  // running program instead, as the catalog's heading does.
+  // A CRD that records no version of its project: the one the catalog's heading
+  // shows, which its other CRDs record or its running program gives.
   const unversioned = !!schema && !schema.projectVersion;
-  const workloads = useWorkloads(unversioned);
-  const running = React.useMemo(
-    () => (unversioned && schema ? runningVersionOf(schema.project, workloads) : null),
-    [unversioned, schema, workloads]
-  );
+  const programs = usePrograms(unversioned);
+  const projects = useProjects(unversioned);
+  const running = React.useMemo(() => {
+    if (!unversioned || !schema || !projects || !programs) {
+      return null;
+    }
+    const recorded = projects.get(schema.project);
+    if (recorded?.version) {
+      return { version: recorded.version, from: `other ${schema.project} definitions` };
+    }
+    const groups = Array.from(new Set([...(recorded?.groups ?? []), schema.group]));
+    const tags = recorded?.tags ?? [schema.tags];
+    return runningVersionOf({ name: schema.project, groups, tags }, programs);
+  }, [unversioned, schema, projects, programs]);
   const schemaLoading = !!selected?.builtin && builtinSchema.loading;
   const schemaError = selected?.builtin ? builtinSchema.error : null;
 

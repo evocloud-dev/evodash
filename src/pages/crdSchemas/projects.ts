@@ -48,7 +48,7 @@ const KNOWN_PROJECTS: [RegExp, string][] = [
   [/traefik/, 'Traefik'],
   [/metallb/, 'MetalLB'],
   [/longhorn/, 'Longhorn'],
-  [/(^|\.)snapshot\.storage\.k8s\.io$/, 'Volume Snapshots'],
+  [/(^|\.)(group)?snapshot\.storage\.k8s\.io$/, 'Volume Snapshots'],
   [/(^|\.)cluster\.x-k8s\.io$/, 'Cluster API'],
 ];
 
@@ -59,6 +59,11 @@ export function known(value: string | undefined): string | undefined {
   }
   const v = value.toLowerCase();
   return KNOWN_PROJECTS.find(([pattern]) => pattern.test(v))?.[1];
+}
+
+/** Whether a project is one {@link KNOWN_PROJECTS} names, rather than a raw label or group. */
+export function isKnownProject(project: string): boolean {
+  return KNOWN_PROJECTS.some(([, name]) => name === project);
 }
 
 /**
@@ -168,6 +173,37 @@ export function commonVersion(versions: (string | null)[]): string | null {
     }
   });
   return best;
+}
+
+/** What the CRDs of one project say between them. */
+export interface RecordedProject {
+  /** As its heading shows it — see {@link commonVersion}. */
+  version: string | null;
+  groups: string[];
+  tags: CrdTags[];
+}
+
+/**
+ * Every project's CRDs, from their names and labels alone: what a page about a
+ * single CRD needs to say the same of its project as the catalog's heading.
+ */
+export function recordedProjects(
+  crds: { name: string; tags: CrdTags }[]
+): Map<string, RecordedProject> {
+  const out = new Map<string, RecordedProject>();
+  for (const { name, tags } of crds) {
+    // A CRD is always named `plural.group`.
+    const group = name.slice(name.indexOf('.') + 1);
+    const project = projectOf(group, tags);
+    const entry = out.get(project) ?? { version: null, groups: [], tags: [] };
+    entry.tags.push(tags);
+    if (!entry.groups.includes(group)) {
+      entry.groups.push(group);
+    }
+    out.set(project, entry);
+  }
+  out.forEach(entry => (entry.version = commonVersion(entry.tags.map(projectVersionOf))));
+  return out;
 }
 
 /** One line of a CRD's provenance, for the detail page's Source panel. */
