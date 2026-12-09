@@ -17,6 +17,10 @@ export interface Workload {
   labels: Record<string, string>;
   /** Its containers' images, init containers left out. */
   images: string[];
+  /** API groups of whatever created it: `rabbitmq.com` for a RabbitmqCluster's StatefulSet. */
+  ownerGroups: string[];
+  /** The service account it runs as. */
+  serviceAccount: string;
 }
 
 const LISTS: [WorkloadKind, string][] = [
@@ -26,8 +30,15 @@ const LISTS: [WorkloadKind, string][] = [
 ];
 
 interface RawWorkload {
-  metadata?: { name?: string; namespace?: string; labels?: Record<string, string> };
-  spec?: { template?: { spec?: { containers?: { image?: string }[] } } };
+  metadata?: {
+    name?: string;
+    namespace?: string;
+    labels?: Record<string, string>;
+    ownerReferences?: { apiVersion?: string }[];
+  };
+  spec?: {
+    template?: { spec?: { containers?: { image?: string }[]; serviceAccountName?: string } };
+  };
 }
 
 /** One list response, shaped. */
@@ -41,6 +52,10 @@ export function workloadsOf(
     name: item.metadata?.name ?? '',
     labels: item.metadata?.labels ?? {},
     images: (item.spec?.template?.spec?.containers ?? []).map(c => c.image ?? '').filter(Boolean),
+    serviceAccount: item.spec?.template?.spec?.serviceAccountName || 'default',
+    ownerGroups: (item.metadata?.ownerReferences ?? []).map(
+      o => (o.apiVersion ?? '').split('/')[0]
+    ),
   }));
 }
 

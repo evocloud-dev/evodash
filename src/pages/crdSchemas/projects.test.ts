@@ -5,6 +5,7 @@ import {
   groupDomain,
   projectOf,
   projectVersionOf,
+  recordedProjects,
   sourceDetails,
   sourceOf,
 } from './projects';
@@ -75,6 +76,21 @@ describe('sourceOf', () => {
       })
     ).toBe('Helm release kyverno/kyverno-operator (chart crds-3.8.2)');
     expect(sourceOf({})).toBeNull();
+  });
+});
+
+describe('recordedProjects', () => {
+  it('says of each project what its CRDs say between them', () => {
+    const projects = recordedProjects([
+      { name: 'policies.kyverno.io', tags: { 'helm.sh/chart': 'crds-3.8.2' } },
+      { name: 'mutatingpolicies.policies.kyverno.io', tags: {} },
+      { name: 'canaries.flagger.app', tags: {} },
+    ]);
+    expect(projects.get('Kyverno')).toMatchObject({
+      version: '3.8.2',
+      groups: ['kyverno.io', 'policies.kyverno.io'],
+    });
+    expect(projects.get('flagger.app')?.version).toBeNull();
   });
 });
 

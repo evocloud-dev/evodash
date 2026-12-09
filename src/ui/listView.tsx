@@ -14,7 +14,7 @@
  */
 import React from 'react';
 import { EvoCloudPalette } from '../palette';
-import { FilterSelect, GhostButton, NUMERIC, ViewToggle } from './chrome';
+import { CheckIcon, FilterSelect, GhostButton, NUMERIC, ViewToggle } from './chrome';
 import {
   ExportField,
   exportFileName,
@@ -153,11 +153,11 @@ export function download(name: string, text: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-function DownloadIcon({ stroke }: { stroke: string }) {
+function DownloadIcon({ stroke, size = 13 }: { stroke: string; size?: number }) {
   return (
     <svg
-      width="13"
-      height="13"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke={stroke}
@@ -169,6 +169,68 @@ function DownloadIcon({ stroke }: { stroke: string }) {
       <polyline points="7 10.5 12 15.5 17 10.5" />
       <path d="M4.5 19.5h15" />
     </svg>
+  );
+}
+
+/** Dark on the brand gold, which is the same gold in both themes. */
+const ON_GOLD = '#1A1A1A';
+
+/**
+ * A download that is the point of its panel, filled gold so it cannot be taken
+ * for a label. An outlined button on a panel of outlined boxes reads as one more
+ * box. Says so once the file is saved, since the browser may show nothing.
+ */
+export function DownloadButton({
+  C,
+  name,
+  text,
+  type,
+}: {
+  C: EvoCloudPalette;
+  name: string;
+  text: string;
+  type: string;
+}) {
+  const [saved, setSaved] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!saved) {
+      return undefined;
+    }
+    const t = setTimeout(() => setSaved(false), 2500);
+    return () => clearTimeout(t);
+  }, [saved]);
+
+  return (
+    <button
+      type="button"
+      className="evo-download"
+      onClick={() => {
+        download(name, text, type);
+        setSaved(true);
+      }}
+      title={`Download ${name}`}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '9px',
+        width: '100%',
+        minHeight: '42px',
+        padding: '8px 14px',
+        background: C.goldFill,
+        border: 0,
+        borderRadius: '8px',
+        color: ON_GOLD,
+        fontFamily: 'inherit',
+        fontSize: '14px',
+        fontWeight: 700,
+        cursor: 'pointer',
+      }}
+    >
+      {saved ? <CheckIcon /> : <DownloadIcon stroke={ON_GOLD} size={17} />}
+      <span aria-live="polite">{saved ? 'Downloaded' : 'Download file'}</span>
+    </button>
   );
 }
 

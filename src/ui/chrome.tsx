@@ -95,6 +95,7 @@ export const evoCss = (C: EvoCloudPalette) => `
 .evo-card:hover { border-color: ${C.brandBorder}; background: ${C.surfaceHover}; }
 .evo-row:hover { background: ${C.rowHover}; }
 .evo-iconbtn:hover { background: ${C.controlActive}; color: ${C.text}; }
+.evo-download:hover { filter: brightness(1.1); }
 .evo-openlink:hover { background: ${C.controlActive}; color: ${C.gold}; }
 .evo-navcard:hover { border-color: ${C.brandBorder}; background: ${C.surfaceHover}; }
 .evo-navcard:hover .evo-navcard-title { color: ${C.brand}; }

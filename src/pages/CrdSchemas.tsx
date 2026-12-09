@@ -49,10 +49,10 @@ import {
   SORT_FIELDS,
 } from './crdSchemas/model';
 import { schemaURL } from './crdSchemas/routes';
-import { runningVersions } from './crdSchemas/runningVersions';
+import { projectBadge, runningVersions } from './crdSchemas/runningVersions';
 import { SchemaCard } from './crdSchemas/SchemaCard';
 import { SchemaTable } from './crdSchemas/SchemaTable';
-import { useBuiltinResources, useWorkloads } from './crdSchemas/useBuiltins';
+import { useBuiltinResources, usePrograms } from './crdSchemas/useBuiltins';
 
 const ScopeIcon = ({ stroke }: { stroke: string }) => (
   <svg
@@ -126,18 +126,15 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
   const kinds = React.useMemo(() => buildKindViews(schemas), [schemas]);
   const projects = React.useMemo(() => projectsOf(kinds), [kinds]);
   // Projects whose CRDs record no version get one from the programs they run,
-  // so the workloads are only read when there is such a project.
+  // so those are only read when there is such a project.
   const unversioned = React.useMemo(
-    () =>
-      Array.from(projects.values())
-        .filter(p => !p.version)
-        .map(p => p.name),
+    () => Array.from(projects.values()).filter(p => !p.version),
     [projects]
   );
-  const workloads = useWorkloads(unversioned.length > 0);
+  const programs = usePrograms(unversioned.length > 0);
   const running = React.useMemo(
-    () => runningVersions(unversioned, workloads),
-    [unversioned, workloads]
+    () => (programs ? runningVersions(unversioned, programs) : null),
+    [unversioned, programs]
   );
   const groupNames = React.useMemo(() => groupsOf(schemas), [schemas]);
 
@@ -252,12 +249,12 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
         {groups.map(g => {
           const open = !closed[g.name];
           // The project's release beside its heading, as Flux's catalog badges it.
-          const recorded = groupedByProject ? projects.get(g.name)?.version : null;
-          const fromRunning = groupedByProject && !recorded ? running.get(g.name) : undefined;
-          const projectVersion = recorded || fromRunning?.version;
-          const versionTitle = fromRunning
-            ? `${g.name} ${fromRunning.version}, read from ${fromRunning.from}. Its CRDs record no version.`
-            : `${g.name} ${projectVersion}, as its CRDs record it`;
+          // Held back only while the programs it may be read from are loading.
+          const project = groupedByProject ? projects.get(g.name) : undefined;
+          const badge =
+            project && (project.version || running)
+              ? projectBadge(project, running?.get(g.name) ?? null)
+              : null;
           return (
             <section key={g.name || 'all'} style={{ marginBottom: '26px' }}>
               {list.grouped && (
@@ -268,9 +265,9 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
                   open={open}
                   onToggle={() => setClosed(s => ({ ...s, [g.name]: !s[g.name] }))}
                   right={
-                    projectVersion ? (
+                    badge ? (
                       <span
-                        title={versionTitle}
+                        title={badge.title}
                         style={{
                           fontSize: '11px',
                           fontFamily: MONO,
@@ -281,7 +278,7 @@ export default function CrdSchemas({ view: viewProp = 'grid' }: CrdSchemasProps)
                           padding: '1px 7px',
                         }}
                       >
-                        {projectVersion}
+                        {badge.label}
                       </span>
                     ) : undefined
                   }
