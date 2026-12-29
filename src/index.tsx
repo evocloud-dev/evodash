@@ -29,6 +29,7 @@ import CrdSchemaDetail from './pages/CrdSchemaDetail';
 import CrdSchemas from './pages/CrdSchemas';
 import { CRD_SCHEMA_ROUTE, CRD_SCHEMAS_ROUTE } from './pages/crdSchemas/routes';
 import Databases from './pages/Databases';
+import Marketplace from './pages/Marketplace';
 import Overview from './pages/Overview';
 import VelaAddons from './pages/VelaAddons';
 import VelaApplications from './pages/VelaApplications';
@@ -149,6 +150,22 @@ registerRoute({
   name: 'evocloud-costs',
   exact: true,
   component: () => <Costs />,
+});
+
+// 7. Child Item: SaaS Marketplace — the apps EvoCloud packages, ready to install
+registerSidebarEntry({
+  parent: 'evocloud',
+  name: 'evocloud-marketplace',
+  label: 'SaaS Marketplace',
+  url: '/evocloud/marketplace',
+});
+
+registerRoute({
+  path: '/evocloud/marketplace',
+  sidebar: 'evocloud-marketplace',
+  name: 'evocloud-marketplace',
+  exact: true,
+  component: () => <Marketplace />,
 });
 
 // 9. Child Group: App Delivery — one heading over the pages that read KubeVela
