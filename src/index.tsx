@@ -24,6 +24,7 @@ import Compliance from './pages/Compliance';
 import { COMPLIANCE_POLICIES_ROUTE } from './pages/compliance/useKyverno';
 import { COMPLIANCE_ROUTE } from './pages/compliance/useScanResults';
 import CompliancePolicies from './pages/CompliancePolicies';
+import Costs from './pages/Costs';
 import CrdSchemaDetail from './pages/CrdSchemaDetail';
 import CrdSchemas from './pages/CrdSchemas';
 import { CRD_SCHEMA_ROUTE, CRD_SCHEMAS_ROUTE } from './pages/crdSchemas/routes';
@@ -132,6 +133,22 @@ registerRoute({
   name: 'evocloud-databases',
   exact: true,
   component: () => <Databases />,
+});
+
+// 6. Child Item: Costs — what each namespace costs, as OpenCost works it out
+registerSidebarEntry({
+  parent: 'evocloud',
+  name: 'evocloud-costs',
+  label: 'Costs',
+  url: '/evocloud/costs',
+});
+
+registerRoute({
+  path: '/evocloud/costs',
+  sidebar: 'evocloud-costs',
+  name: 'evocloud-costs',
+  exact: true,
+  component: () => <Costs />,
 });
 
 // 9. Child Group: App Delivery — one heading over the pages that read KubeVela
