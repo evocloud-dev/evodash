@@ -173,7 +173,7 @@ function DownloadIcon({ stroke, size = 13 }: { stroke: string; size?: number }) 
 }
 
 /** Dark on the brand gold, which is the same gold in both themes. */
-const ON_GOLD = '#1A1A1A';
+export const ON_GOLD = '#1A1A1A';
 
 /**
  * A download that is the point of its panel, filled gold so it cannot be taken
@@ -366,6 +366,7 @@ export function ListToolbar<R>({
   exportFields,
   exportName,
   filters,
+  views = true,
 }: {
   C: EvoCloudPalette;
   list: ListView<R>;
@@ -385,6 +386,8 @@ export function ListToolbar<R>({
    * the whole page. A page-wide list keeps them in the page header instead.
    */
   filters?: React.ReactNode;
+  /** Off for a list that is only ever a table. */
+  views?: boolean;
 }) {
   return (
     <div
@@ -443,7 +446,7 @@ export function ListToolbar<R>({
       {exportFields && exportName && (
         <ExportMenu C={C} name={exportName} rows={list.sorted} fields={exportFields} />
       )}
-      <ViewToggle C={C} value={list.view} onChange={list.setView} />
+      {views && <ViewToggle C={C} value={list.view} onChange={list.setView} />}
     </div>
   );
 }

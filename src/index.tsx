@@ -18,16 +18,24 @@ import './themes';
 import { registerRoute, registerSidebarEntry } from '@kinvolk/headlamp-plugin/lib';
 import React from 'react';
 import { EVOCLOUD_ICON_MONO } from './icons/evocloud';
+import AiPlugins from './pages/AiPlugins';
 import AppEndpoints from './pages/AppEndpoints';
 import ClusterHealth from './pages/ClusterHealth';
 import Compliance from './pages/Compliance';
 import { COMPLIANCE_POLICIES_ROUTE } from './pages/compliance/useKyverno';
 import { COMPLIANCE_ROUTE } from './pages/compliance/useScanResults';
 import CompliancePolicies from './pages/CompliancePolicies';
+import Costs from './pages/Costs';
 import CrdSchemaDetail from './pages/CrdSchemaDetail';
 import CrdSchemas from './pages/CrdSchemas';
 import { CRD_SCHEMA_ROUTE, CRD_SCHEMAS_ROUTE } from './pages/crdSchemas/routes';
+import Databases from './pages/Databases';
+import Infrastructure from './pages/Infrastructure';
+import Marketplace from './pages/Marketplace';
+import Middleware from './pages/Middleware';
 import Overview from './pages/Overview';
+import PaasServices from './pages/PaasServices';
+import { GROUPS as CHECKOUT_GROUPS, INFRASTRUCTURE } from './pages/selfCheckout/products';
 import VelaAddons from './pages/VelaAddons';
 import VelaApplications from './pages/VelaApplications';
 // import { EvoCloudAppLogo } from './ui/AppLogo';
@@ -117,7 +125,98 @@ registerRoute({
   component: () => <AppEndpoints />,
 });
 
-// 5. Child Group: App Delivery — one heading over the pages that read KubeVela
+// 5. Child Item: Databases — every operator's databases in one list
+registerSidebarEntry({
+  parent: 'evocloud',
+  name: 'evocloud-databases',
+  label: 'Databases',
+  url: '/evocloud/databases',
+});
+
+registerRoute({
+  path: '/evocloud/databases',
+  sidebar: 'evocloud-databases',
+  name: 'evocloud-databases',
+  exact: true,
+  component: () => <Databases />,
+});
+
+// 6. Child Item: Costs — what each namespace costs, as OpenCost works it out
+registerSidebarEntry({
+  parent: 'evocloud',
+  name: 'evocloud-costs',
+  label: 'Costs',
+  url: '/evocloud/costs',
+});
+
+registerRoute({
+  path: '/evocloud/costs',
+  sidebar: 'evocloud-costs',
+  name: 'evocloud-costs',
+  exact: true,
+  component: () => <Costs />,
+});
+
+// 7. Child Item: SaaS Marketplace — the apps EvoCloud packages, ready to install
+registerSidebarEntry({
+  parent: 'evocloud',
+  name: 'evocloud-marketplace',
+  label: 'SaaS Marketplace',
+  url: '/evocloud/marketplace',
+});
+
+registerRoute({
+  path: '/evocloud/marketplace',
+  sidebar: 'evocloud-marketplace',
+  name: 'evocloud-marketplace',
+  exact: true,
+  component: () => <Marketplace />,
+});
+
+// 8. Child Group: Self-Checkout — one heading over the four kinds of thing to order
+//
+// The heading leads to Infrastructure, the first of them, for the reason given
+// under App Delivery below.
+registerSidebarEntry({
+  parent: 'evocloud',
+  name: 'evocloud-self-checkout',
+  label: 'Self-Checkout',
+  url: '/evocloud/self-checkout',
+});
+
+// 8a. Infrastructure, 8b. PaaS Services, 8c. Middleware, 8d. AI Plugins
+[
+  { ...INFRASTRUCTURE, page: () => <Infrastructure /> },
+  ...CHECKOUT_GROUPS.map(group => ({
+    ...group,
+    page: () =>
+      group.id === 'paas-services' ? (
+        <PaasServices group={group} />
+      ) : group.id === 'middleware' ? (
+        <Middleware group={group} />
+      ) : (
+        <AiPlugins group={group} />
+      ),
+  })),
+].forEach(group => {
+  const name = `evocloud-self-checkout-${group.id}`;
+  registerSidebarEntry({
+    parent: 'evocloud-self-checkout',
+    name,
+    label: group.name,
+    url: group.path,
+  });
+
+  registerRoute({
+    path: group.path,
+    sidebar: name,
+    name,
+    exact: true,
+    component: group.page,
+  });
+});
+
+// 9. Child Group: App Delivery — one heading over the pages that read KubeVela
 //
 // A group rather than two more siblings of Overview. Sidebar entries nest to
 // any depth: `SidebarItem` renders its children recursively and indents each
@@ -140,7 +239,7 @@ registerSidebarEntry({
   url: '/evocloud/kubevela/applications',
 });
 
-// 5a. Applications — what has been delivered, and how it is configured
+// 9a. Applications — what has been delivered, and how it is configured
 registerSidebarEntry({
   parent: 'evocloud-kubevela',
   name: 'evocloud-vela-applications',
@@ -156,7 +255,7 @@ registerRoute({
   component: () => <VelaApplications />,
 });
 
-// 5b. Addons — the catalog KubeVela installs capabilities from
+// 9b. Addons — the catalog KubeVela installs capabilities from
 registerSidebarEntry({
   parent: 'evocloud-kubevela',
   name: 'evocloud-vela-addons',
@@ -172,7 +271,7 @@ registerRoute({
   component: () => <VelaAddons />,
 });
 
-// 6. Child Group: Compliance — one heading over the two engines that report it
+// 10. Child Group: Compliance — one heading over the two engines that report it
 //
 // A group for the same reasons as App Delivery above, and one more: the two pages
 // do not behave alike. Kubescape's results are a snapshot read on request,
@@ -193,7 +292,7 @@ registerSidebarEntry({
   url: '/evocloud/compliance',
 });
 
-// 6a. Security Benchmark — Kubescape's scores against NSA, MITRE, CIS, SOC 2 and ArmoBest
+// 10a. Security Benchmark — Kubescape's scores against NSA, MITRE, CIS, SOC 2 and ArmoBest
 registerSidebarEntry({
   parent: 'evocloud-compliance',
   name: 'evocloud-compliance-frameworks',
@@ -209,7 +308,7 @@ registerRoute({
   component: () => <Compliance />,
 });
 
-// 6b. Kyverno Policies — what Kyverno's policy reports found
+// 10b. Kyverno Policies — what Kyverno's policy reports found
 registerSidebarEntry({
   parent: 'evocloud-compliance',
   name: 'evocloud-compliance-policies',
@@ -225,7 +324,7 @@ registerRoute({
   component: () => <CompliancePolicies />,
 });
 
-// 6c. Cluster Health — KubeBuddy's hygiene checks, run in the browser with
+// 10c. Cluster Health — KubeBuddy's hygiene checks, run in the browser with
 // nothing installed in the cluster
 registerSidebarEntry({
   parent: 'evocloud-compliance',

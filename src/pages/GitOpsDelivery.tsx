@@ -386,7 +386,7 @@ export default function GitOpsDelivery() {
 
   let body: React.ReactNode;
   if (loading) {
-    body = <Notice C={C} title="Loading GitOps resources">Reading Flux custom resources from the cluster.</Notice>;
+    body = <Notice C={C} busy title="Loading GitOps resources">Reading Flux custom resources from the cluster.</Notice>;
   } else if (notInstalled) {
     body = (
       <Notice C={C} title="Flux is not installed on this cluster">

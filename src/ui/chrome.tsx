@@ -340,11 +340,14 @@ export function RemoteIcon({
   src,
   name,
   size,
+  tile,
 }: {
   C: EvoCloudPalette;
   src?: string;
   name: string;
   size: number;
+  /** Colour behind the image, where the theme's own could hide it. */
+  tile?: string;
 }) {
   const [broken, setBroken] = React.useState(false);
   React.useEffect(() => setBroken(false), [src]);
@@ -357,7 +360,7 @@ export function RemoteIcon({
         height: `${size}px`,
         flex: 'none',
         borderRadius: size > 30 ? '8px' : '6px',
-        background: C.tile,
+        background: (!failed && tile) || C.tile,
         border: `1px solid ${C.tileBorder}`,
         display: 'flex',
         alignItems: 'center',
@@ -614,7 +617,6 @@ export function LiveBadge({ C, fetching, error, revision, what }: LiveBadgeProps
 
 /* ------------------------------------------------------------------ notice */
 
-/** The dashed empty / error / loading block. */
 /**
  * Work in progress, as a ring rather than a bar.
  *
@@ -622,25 +624,51 @@ export function LiveBadge({ C, fetching, error, revision, what }: LiveBadgeProps
  * palette and inline styles, and pulling in a themed MUI component here would
  * put a control coloured by Headlamp's theme in the middle of one that is not.
  * The keyframes live in `evoCss`, which every page already injects.
+ *
+ * Without `C` it takes the colour of the text it stands beside, which then says
+ * what is going on, so the ring itself is not read out.
  */
-export function Spinner({ C, size = 20 }: { C: EvoCloudPalette; size?: number }) {
+export function Spinner({ C, size = 20 }: { C?: EvoCloudPalette; size?: number }) {
   return (
     <span
       className="evo-spinner"
-      role="status"
-      aria-label="Loading"
+      {...(C ? { role: 'status', 'aria-label': 'Loading' } : { 'aria-hidden': true })}
       style={{
         display: 'inline-block',
         flex: 'none',
         width: size,
         height: size,
         borderRadius: '50%',
-        border: `${Math.max(2, Math.round(size / 10))}px solid ${C.border}`,
-        borderTopColor: C.brand,
+        border: `${size < 12 ? 1.5 : Math.max(2, Math.round(size / 10))}px solid ${
+          C ? C.border : 'currentColor'
+        }`,
+        borderTopColor: C ? C.brand : 'transparent',
       }}
     />
   );
 }
+
+/** A spinner and what is being waited for, on one line: in a panel, or a table without rows yet. */
+export function Loading({ C, children }: { C: EvoCloudPalette; children: React.ReactNode }) {
+  return (
+    <div
+      role="status"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '9px',
+        fontSize: '13px',
+        lineHeight: 1.5,
+        color: C.textMuted,
+      }}
+    >
+      <Spinner size={14} />
+      <span>{children}</span>
+    </div>
+  );
+}
+
+/** The dashed empty / error / loading block. */
 
 export function Notice({
   C,
@@ -1221,12 +1249,15 @@ export function Pill({
   border,
   children,
   title,
+  busy = false,
 }: {
   fg: string;
   bg: string;
   border: string;
   children: React.ReactNode;
   title?: string;
+  /** This state is on its way to another: show a spinner in front. */
+  busy?: boolean;
 }) {
   return (
     <span
@@ -1248,6 +1279,7 @@ export function Pill({
         color: fg,
       }}
     >
+      {busy && <Spinner size={9} />}
       {children}
     </span>
   );
@@ -1658,6 +1690,7 @@ export function DataTable<R>({
   sortable,
   onRowClick,
   rowLabel,
+  loading,
 }: {
   C: EvoCloudPalette;
   columns: Column<R>[];
@@ -1673,6 +1706,8 @@ export function DataTable<R>({
   onRowClick?: (row: R) => void;
   /** What a row is called, for its tooltip and screen readers: "Open {label}". */
   rowLabel?: (row: R) => string;
+  /** What is being waited for while there are no rows yet: "Loading your orders". */
+  loading?: string;
 }) {
   const template = columns.map(c => c.width).join(' ');
 
@@ -1723,6 +1758,11 @@ export function DataTable<R>({
           );
         })}
       </div>
+      {loading && rows.length === 0 && (
+        <div style={{ display: 'flex', justifyContent: 'center', padding: '26px 14px' }}>
+          <Loading C={C}>{loading}</Loading>
+        </div>
+      )}
       {rows.map((row, i) => (
         <div
           key={rowKey(row, i)}
@@ -1973,7 +2013,15 @@ export function SidePanel({
   children: React.ReactNode;
 }) {
   const panelRef = React.useRef<HTMLDivElement>(null);
+  const contentRef = React.useRef<HTMLDivElement>(null);
   const top = useMainTop(open);
+
+  // Something else is shown now, such as an order after its form: read it from the top.
+  React.useEffect(() => {
+    if (contentRef.current) {
+      contentRef.current.scrollTop = 0;
+    }
+  }, [title]);
 
   // Give focus back to whatever opened the panel (the row or card) when it
   // closes, so a keyboard user carries on from where they were instead of
@@ -2103,7 +2151,9 @@ export function SidePanel({
           </button>
         </div>
 
-        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>{children}</div>
+        <div ref={contentRef} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+          {children}
+        </div>
       </div>
     </>,
     document.body

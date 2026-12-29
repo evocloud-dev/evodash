@@ -327,7 +327,7 @@ export default function VelaApplications() {
   let body: React.ReactNode;
   if (loading) {
     body = (
-      <Notice C={C} title="Loading applications">
+      <Notice C={C} busy title="Loading applications">
         Reading KubeVela applications from the cluster.
       </Notice>
     );
