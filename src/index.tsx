@@ -18,6 +18,7 @@ import './themes';
 import { registerRoute, registerSidebarEntry } from '@kinvolk/headlamp-plugin/lib';
 import React from 'react';
 import { EVOCLOUD_ICON_MONO } from './icons/evocloud';
+import AiPlugins from './pages/AiPlugins';
 import AppEndpoints from './pages/AppEndpoints';
 import ClusterHealth from './pages/ClusterHealth';
 import Compliance from './pages/Compliance';
@@ -29,8 +30,12 @@ import CrdSchemaDetail from './pages/CrdSchemaDetail';
 import CrdSchemas from './pages/CrdSchemas';
 import { CRD_SCHEMA_ROUTE, CRD_SCHEMAS_ROUTE } from './pages/crdSchemas/routes';
 import Databases from './pages/Databases';
+import Infrastructure from './pages/Infrastructure';
 import Marketplace from './pages/Marketplace';
+import Middleware from './pages/Middleware';
 import Overview from './pages/Overview';
+import PaasServices from './pages/PaasServices';
+import { GROUPS as CHECKOUT_GROUPS, INFRASTRUCTURE } from './pages/selfCheckout/products';
 import VelaAddons from './pages/VelaAddons';
 import VelaApplications from './pages/VelaApplications';
 // import { EvoCloudAppLogo } from './ui/AppLogo';
@@ -166,6 +171,49 @@ registerRoute({
   name: 'evocloud-marketplace',
   exact: true,
   component: () => <Marketplace />,
+});
+
+// 8. Child Group: Self-Checkout — one heading over the four kinds of thing to order
+//
+// The heading leads to Infrastructure, the first of them, for the reason given
+// under App Delivery below.
+registerSidebarEntry({
+  parent: 'evocloud',
+  name: 'evocloud-self-checkout',
+  label: 'Self-Checkout',
+  url: '/evocloud/self-checkout',
+});
+
+// 8a. Infrastructure, 8b. PaaS Services, 8c. Middleware, 8d. AI Plugins
+[
+  { ...INFRASTRUCTURE, page: () => <Infrastructure /> },
+  ...CHECKOUT_GROUPS.map(group => ({
+    ...group,
+    page: () =>
+      group.id === 'paas-services' ? (
+        <PaasServices group={group} />
+      ) : group.id === 'middleware' ? (
+        <Middleware group={group} />
+      ) : (
+        <AiPlugins group={group} />
+      ),
+  })),
+].forEach(group => {
+  const name = `evocloud-self-checkout-${group.id}`;
+  registerSidebarEntry({
+    parent: 'evocloud-self-checkout',
+    name,
+    label: group.name,
+    url: group.path,
+  });
+
+  registerRoute({
+    path: group.path,
+    sidebar: name,
+    name,
+    exact: true,
+    component: group.page,
+  });
 });
 
 // 9. Child Group: App Delivery — one heading over the pages that read KubeVela
