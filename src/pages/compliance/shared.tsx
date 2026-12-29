@@ -184,6 +184,45 @@ export interface InstallStep {
   command: string;
 }
 
+/** A command to run in a terminal, ready to copy. */
+export function CommandBox({
+  C,
+  command,
+  label,
+}: {
+  C: EvoCloudPalette;
+  command: string;
+  label: string;
+}) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: '8px',
+        padding: '8px 10px',
+        background: C.surfaceDeep,
+        border: `1px solid ${C.border}`,
+        borderRadius: '8px',
+      }}
+    >
+      <code
+        style={{
+          flex: 1,
+          fontFamily: MONO,
+          fontSize: '11.5px',
+          color: C.textValue,
+          wordBreak: 'break-all',
+          lineHeight: 1.5,
+        }}
+      >
+        {command}
+      </code>
+      <CopyButton C={C} value={command} label={label} what="command" />
+    </div>
+  );
+}
+
 /** Numbered commands, each ready to copy — the way out of a "not installed" notice. */
 export function InstallSteps({ C, steps }: { C: EvoCloudPalette; steps: InstallStep[] }) {
   return (
@@ -201,31 +240,7 @@ export function InstallSteps({ C, steps }: { C: EvoCloudPalette; steps: InstallS
           <span style={{ fontSize: '11.5px', color: C.textDim }}>
             {i + 1}. {step.label}
           </span>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'flex-start',
-              gap: '8px',
-              padding: '8px 10px',
-              background: C.surfaceDeep,
-              border: `1px solid ${C.border}`,
-              borderRadius: '8px',
-            }}
-          >
-            <code
-              style={{
-                flex: 1,
-                fontFamily: MONO,
-                fontSize: '11.5px',
-                color: C.textValue,
-                wordBreak: 'break-all',
-                lineHeight: 1.5,
-              }}
-            >
-              {step.command}
-            </code>
-            <CopyButton C={C} value={step.command} label={step.label} what="command" />
-          </div>
+          <CommandBox C={C} command={step.command} label={step.label} />
         </div>
       ))}
     </div>

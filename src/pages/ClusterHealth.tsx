@@ -31,6 +31,7 @@ import {
   SectionHeading,
   SidePanel,
   SortHeader,
+  Spinner,
   StatGrid,
   usePalette,
   useSidePanelViable,
@@ -521,7 +522,8 @@ export default function ClusterHealth() {
         {includeSystem ? 'Including platform namespaces' : 'Include platform namespaces'}
       </GhostButton>
       <GhostButton C={C} onClick={rescan} title="Run every check again on the cluster as it is now">
-        {scanning ? 'Scanning…' : 'Rescan'}
+        {scanning && <Spinner size={12} />}
+        {scanning ? 'Scanning' : 'Rescan'}
       </GhostButton>
     </>
   ) : null;

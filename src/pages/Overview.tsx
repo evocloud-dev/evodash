@@ -44,6 +44,7 @@ import {
   Notice,
   Panel,
   queryError,
+  Spinner,
   Stat,
   StatGrid,
   usePalette,
@@ -523,7 +524,11 @@ export default function Overview() {
         </>
       );
     } else if (scan.phase === 'loading') {
-      detail = <Chip C={C}>reading Kubescape scans…</Chip>;
+      detail = (
+        <Chip C={C}>
+          <Spinner size={9} /> reading Kubescape scans
+        </Chip>
+      );
     } else if (scan.phase === 'ready') {
       detail = <Chip C={C}>no scan results yet</Chip>;
     } else {

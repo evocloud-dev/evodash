@@ -46,7 +46,7 @@ export interface Slice {
 
 /* --------------------------------------------------------------- tooltip */
 
-function useTooltip() {
+export function useTooltip() {
   const [tip, setTip] = React.useState<{ x: number; y: number; text: string } | null>(null);
 
   const bind = (text: string) => ({
@@ -58,7 +58,13 @@ function useTooltip() {
   return { tip, bind, clear: () => setTip(null) };
 }
 
-function Tooltip({ C, tip }: { C: EvoCloudPalette; tip: { x: number; y: number; text: string } }) {
+export function Tooltip({
+  C,
+  tip,
+}: {
+  C: EvoCloudPalette;
+  tip: { x: number; y: number; text: string };
+}) {
   return (
     <div
       role="tooltip"
@@ -97,12 +103,15 @@ export function BarChart({
   C,
   rows,
   unit,
+  format,
   max: maxProp,
 }: {
   C: EvoCloudPalette;
   rows: Slice[];
   /** Singular noun for the tooltip: "schema" → "3 schemas". */
   unit: string;
+  /** Writes a value out, for one that is not a count of things: money. */
+  format?: (value: number) => string;
   max?: number;
 }) {
   const series = useSeries()[0];
@@ -118,7 +127,9 @@ export function BarChart({
           <div
             key={row.label}
             {...bind(
-              `${row.label} — ${row.value} ${unit}${row.value === 1 ? '' : 's'} · ${share}%`
+              `${row.label} — ${
+                format ? format(row.value) : `${row.value} ${unit}${row.value === 1 ? '' : 's'}`
+              } · ${share}%`
             )}
             style={{
               display: 'grid',
@@ -165,7 +176,7 @@ export function BarChart({
                 textAlign: 'right',
               }}
             >
-              {row.value}
+              {format ? format(row.value) : row.value}
             </span>
           </div>
         );
