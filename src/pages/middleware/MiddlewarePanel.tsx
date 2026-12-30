@@ -4,9 +4,9 @@ import { readyTone } from '../../k8s/conditions';
 import { deleteOrder } from '../../middleware/orders';
 import { Around, MiddlewareOrder } from '../../middleware/types';
 import { EvoCloudPalette } from '../../palette';
-import { GhostButton, KeyValue, KeyValues, Pill } from '../../ui/chrome';
+import { KeyValue, KeyValues, Pill } from '../../ui/chrome';
 import { ConfirmDelete } from '../selfCheckout/ConfirmDelete';
-import { Note } from '../selfCheckout/parts';
+import { Note, SideButton } from '../selfCheckout/parts';
 import { useMayOrder } from './useMayOrder';
 
 const EVERY = 5000;
@@ -100,9 +100,9 @@ export function MiddlewarePanel({
 
       {!isGoing && mayChange && (
         <div style={{ marginTop: '22px' }}>
-          <GhostButton C={C} onClick={onEdit}>
+          <SideButton C={C} onClick={onEdit}>
             Edit
-          </GhostButton>
+          </SideButton>
         </div>
       )}
       {!isGoing && mayDelete && (

@@ -79,6 +79,7 @@ export const kafka: Service = {
         { value: '7', label: '7 days' },
         { value: '30', label: '30 days' },
       ],
+      cards: true,
       start: '3',
       editable: true,
       hint: 'Older ones are removed. The longer, the more disk it needs.',

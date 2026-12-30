@@ -2,8 +2,8 @@
 import React from 'react';
 import { EvoCloudPalette } from '../../palette';
 import { Code } from '../../ui/chrome';
-import { Input, TextButton } from '../infrastructure/inputs';
-import { explain, MainButton, Note } from './parts';
+import { Input } from '../infrastructure/inputs';
+import { explain, MainButton, Note, SideButton } from './parts';
 
 export function ConfirmDelete({
   C,
@@ -44,9 +44,9 @@ export function ConfirmDelete({
         <p style={{ margin: 0, fontSize: '12.5px', lineHeight: 1.55, color: C.textMuted }}>
           {what}
         </p>
-        <TextButton C={C} danger onClick={() => setAsking(true)}>
+        <SideButton C={C} danger onClick={() => setAsking(true)}>
           {isHarmless ? 'Cancel this order' : `Delete ${title}`}
-        </TextButton>
+        </SideButton>
       </div>
     );
   }
@@ -68,13 +68,19 @@ export function ConfirmDelete({
           {error}
         </Note>
       )}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-        <MainButton C={C} busy={busy} disabled={!isHarmless && typed.trim() !== title} onClick={go}>
+      <div style={{ display: 'flex', gap: '10px' }}>
+        <MainButton
+          C={C}
+          danger
+          busy={busy}
+          disabled={!isHarmless && typed.trim() !== title}
+          onClick={go}
+        >
           {busy ? 'Deleting' : isHarmless ? 'Cancel the order' : 'Delete it'}
         </MainButton>
-        <TextButton C={C} onClick={() => setAsking(false)}>
+        <SideButton C={C} onClick={() => setAsking(false)}>
           Keep it
-        </TextButton>
+        </SideButton>
       </div>
     </div>
   );

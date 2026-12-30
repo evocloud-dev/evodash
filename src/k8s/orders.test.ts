@@ -9,6 +9,7 @@ import {
   lastFailure,
   may,
   Modules,
+  newestOf,
   orderOf,
   ordersOf,
   place,
@@ -115,6 +116,39 @@ describe('an order', () => {
   });
 });
 
+describe('an account', () => {
+  const on = (id: string, account: string) => {
+    const { provider, resource, form } = sampleOf(id);
+    return orderOf(provider, resource, form as Form, modules, null, account);
+  };
+
+  it.each(SAMPLES)('is the one an order says it runs with: $id', ({ id, form }) => {
+    const orders = ordersOf([on(id, ''), on(id, 'work')]);
+    expect(orders.map(o => o.account).sort()).toEqual(['', 'work']);
+    orders.forEach(o => expect(o).toMatchObject({ title: 'demo-01', form }));
+  });
+
+  it('can have something of the same name as another', () => {
+    const [first, second] = [on('hetzner/server', ''), on('hetzner/server', 'work')];
+    expect(first.metadata.name).toBe('hetzner-server-demo-01');
+    expect(second.metadata.name).toBe('hetzner-server-work--demo-01');
+    // At the cloud both are called what was asked for.
+    expect(second.spec.values).toEqual(first.spec.values);
+    expect(second.spec.runnerPodTemplate.spec).toEqual({
+      envFrom: [{ secretRef: { name: 'hcloud-credentials-work' } }],
+    });
+  });
+
+  it('stays the same when the order is changed', async () => {
+    const json = { ...on('hetzner/server', 'work'), status: {} };
+    const [order] = ordersOf([json]);
+    await change(order, { ...order.form!, size: 'cx43' });
+    const [path, sent] = api.put.mock.calls[0];
+    expect(path).toBe(`${PATH}/hetzner-server-work--demo-01`);
+    expect(ordersOf([sent])[0].account).toBe('work');
+  });
+});
+
 describe('the state', () => {
   const plan = 'plan-main-1';
 
@@ -157,6 +191,30 @@ describe('the state', () => {
       'evocloud.dev/approved-by': '',
     };
     expect(server(undefined, {}, { annotations }).untouched).toBe(false);
+  });
+});
+
+describe('what a change answered', () => {
+  const plan = 'plan-main-1';
+  const at = (resourceVersion: string, spec = {}, uid = 'u-1') =>
+    placed('hetzner/server', { plan: { pending: plan } }, spec, { uid, resourceVersion });
+  const stateIn = (listed: any[], written: any[]) =>
+    ordersOf(newestOf(listed, written)).map(o => o.label);
+
+  it('counts at once, before the list knows of it', () => {
+    expect(stateIn([at('9')], [])).toEqual(['Needs approval']);
+    expect(stateIn([at('9')], [at('10', { approvePlan: plan })])).toEqual(['Being made']);
+  });
+
+  it('gives way to whatever happened since', () => {
+    const failed = { ...at('11'), status: { conditions: ready('False', 'no') } };
+    expect(stateIn([failed], [at('10', { approvePlan: plan })])).toEqual(['Failed']);
+  });
+
+  it('is of that order alone, and does not bring back one that is gone', () => {
+    const approved = at('10', { approvePlan: plan });
+    expect(stateIn([at('9', {}, 'u-2')], [approved])).toEqual(['Needs approval']);
+    expect(stateIn([], [approved])).toEqual([]);
   });
 });
 

@@ -40,6 +40,10 @@ export interface ProductGroup {
   sections: ProductSection[];
 }
 
+/** The picture on the card of a product, for where it is shown again. */
+export const iconOf = (group: ProductGroup, id: string): string =>
+  group.sections.flatMap(({ products }) => products).find(p => p.id === id)?.icon ?? '';
+
 export const INFRASTRUCTURE = {
   id: 'infrastructure',
   name: 'Infrastructure',

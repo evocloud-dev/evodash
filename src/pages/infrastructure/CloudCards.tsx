@@ -1,10 +1,11 @@
-/** The clouds side by side: which is connected, and which one is being looked at. */
+/** The clouds side by side, and under them the accounts of the one being looked at. */
 import React from 'react';
 import { Provider } from '../../clouds/types';
+import { Account } from '../../k8s/cloudKeys';
 import { readyTone } from '../../k8s/conditions';
 import { EvoCloudPalette } from '../../palette';
 import { Pill } from '../../ui/chrome';
-import { TextButton } from './inputs';
+import { buttonLook, SideButton } from '../selfCheckout/parts';
 import { Cloud } from './useInfrastructure';
 
 /** The cloud's own logo. On white in both themes, as part of AWS's is nearly black. */
@@ -45,107 +46,239 @@ export function CloudMark({
   );
 }
 
-function stateOf(C: EvoCloudPalette, { connection, source }: Cloud) {
-  if (!connection) {
+function stateOf(C: EvoCloudPalette, { accounts, source }: Cloud) {
+  if (!accounts) {
     return { label: 'Checking', tone: readyTone(C, 'unknown'), busy: true };
   }
-  if (connection.state === 'missing') {
+  if (accounts.length === 0) {
     return { label: 'Not connected', tone: readyTone(C, 'unknown') };
   }
-  if (!source || source.problem) {
+  if (!source || source.problem || accounts.some(a => a.state === 'missing')) {
     return { label: 'Needs attention', tone: readyTone(C, 'failed') };
   }
-  return connection.state === 'unknown'
+  return accounts.every(a => a.state === 'unknown')
     ? { label: 'Set up by an admin', tone: readyTone(C, 'unknown') }
     : { label: 'Connected', tone: readyTone(C, 'ready') };
 }
+
+/** A card that is picked by a click anywhere on it, except on what there is to do below. */
+function PickCard({
+  C,
+  on,
+  onSelect,
+  top,
+  action,
+  children,
+}: {
+  C: EvoCloudPalette;
+  on: boolean;
+  onSelect: () => void;
+  top: React.ReactNode;
+  /** A button of its own. */
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      style={{
+        position: 'relative',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        gap: '12px',
+        padding: '14px 16px',
+        background: on ? C.goldSoft : C.surface,
+        border: `1px solid ${on ? C.goldBorder : C.border}`,
+        borderRadius: '10px',
+      }}
+    >
+      <button
+        type="button"
+        aria-pressed={on}
+        onClick={onSelect}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: 0,
+          background: 'transparent',
+          border: 0,
+          color: C.text,
+          fontFamily: 'inherit',
+          textAlign: 'left',
+          cursor: 'pointer',
+        }}
+      >
+        {top}
+        {/* Stretches the button over the card. A button cannot hold the one below. */}
+        <span style={{ position: 'absolute', inset: 0, borderRadius: '10px' }} />
+      </button>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        {children}
+        {action && <span style={{ position: 'relative', display: 'flex' }}>{action}</span>}
+      </div>
+    </div>
+  );
+}
+
+const Words = ({ C, title, detail }: { C: EvoCloudPalette; title: string; detail: string }) => (
+  <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+    <span style={{ fontSize: '14.5px', fontWeight: 600, overflowWrap: 'anywhere' }}>{title}</span>
+    <span style={{ fontSize: '12px', color: C.textMuted, overflowWrap: 'anywhere' }}>{detail}</span>
+  </span>
+);
+
+const GRID: React.CSSProperties = {
+  display: 'grid',
+  gap: '12px',
+  marginBottom: '26px',
+};
 
 export function CloudCards({
   C,
   clouds,
   selected,
-  counts,
   onSelect,
-  onManage,
+  onConnect,
 }: {
   C: EvoCloudPalette;
   clouds: Cloud[];
   /** The id of the one being looked at. */
   selected: string;
-  /** How much was ordered on each. */
-  counts: Record<string, number>;
   onSelect: (id: string) => void;
   /** Left out when nothing can be set up here. */
-  onManage?: (id: string) => void;
+  onConnect?: (id: string) => void;
 }) {
   return (
     <div
       role="group"
       aria-label="Cloud"
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(215px, 1fr))',
-        gap: '12px',
-        marginBottom: '26px',
-      }}
+      style={{ ...GRID, gridTemplateColumns: 'repeat(auto-fit, minmax(215px, 1fr))' }}
     >
       {clouds.map(cloud => {
-        const { provider, connection } = cloud;
-        const on = provider.id === selected;
+        const { provider, accounts } = cloud;
         const state = stateOf(C, cloud);
-        const isNew = connection?.state === 'missing';
-        const count = counts[provider.id] ?? 0;
+        const detail = !accounts?.length
+          ? 'No account yet'
+          : accounts.length === 1
+          ? accounts[0].label
+          : `${accounts.length} accounts`;
         return (
-          <div
+          <PickCard
             key={provider.id}
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '12px',
-              padding: '14px 16px',
-              background: on ? C.goldSoft : C.surface,
-              border: `1px solid ${on ? C.goldBorder : C.border}`,
-              borderRadius: '10px',
-            }}
+            C={C}
+            on={provider.id === selected}
+            onSelect={() => onSelect(provider.id)}
+            top={
+              <>
+                <CloudMark provider={provider} />
+                <Words C={C} title={provider.name} detail={accounts ? detail : 'Looking'} />
+              </>
+            }
+            action={
+              onConnect &&
+              accounts?.length === 0 && (
+                <SideButton C={C} onClick={() => onConnect(provider.id)}>
+                  Connect →
+                </SideButton>
+              )
+            }
           >
-            <button
-              type="button"
-              aria-pressed={on}
-              onClick={() => onSelect(provider.id)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                padding: 0,
-                background: 'transparent',
-                border: 0,
-                color: C.text,
-                fontFamily: 'inherit',
-                textAlign: 'left',
-                cursor: 'pointer',
-              }}
-            >
-              <CloudMark provider={provider} />
-              <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
-                <span style={{ fontSize: '14.5px', fontWeight: 600 }}>{provider.name}</span>
-                <span style={{ fontSize: '12px', color: C.textMuted, overflowWrap: 'anywhere' }}>
-                  {connection?.account ?? (count ? `${count} ordered` : 'Nothing ordered yet')}
-                </span>
-              </span>
-            </button>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Pill {...state.tone} busy={state.busy}>
-                {state.label}
-              </Pill>
-              {onManage && connection && (
-                <TextButton C={C} onClick={() => onManage(provider.id)}>
-                  {isNew ? 'Connect' : 'Manage'} →
-                </TextButton>
-              )}
-            </div>
-          </div>
+            <Pill {...state.tone} busy={state.busy}>
+              {state.label}
+            </Pill>
+          </PickCard>
         );
       })}
+    </div>
+  );
+}
+
+const KEY_STATES: Record<
+  Account['state'],
+  { label: string; tone: 'ready' | 'failed' | 'unknown' }
+> = {
+  connected: { label: 'Connected', tone: 'ready' },
+  missing: { label: 'Not connected any more', tone: 'failed' },
+  unknown: { label: 'Set up by an admin', tone: 'unknown' },
+};
+
+/** The accounts of one cloud, and a way to add another. */
+export function AccountCards({
+  C,
+  cloud: { provider, accounts },
+  selected,
+  counts,
+  onSelect,
+  onManage,
+  onAdd,
+}: {
+  C: EvoCloudPalette;
+  cloud: Cloud;
+  /** The id of the one that is ordered on. */
+  selected: string;
+  /** How much was ordered on each. */
+  counts: Record<string, number>;
+  onSelect: (id: string) => void;
+  /** Both left out when nothing can be set up here. */
+  onManage?: (id: string) => void;
+  onAdd?: () => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={`Account at ${provider.name}`}
+      style={{ ...GRID, gridTemplateColumns: 'repeat(auto-fill, minmax(215px, 1fr))' }}
+    >
+      {(accounts ?? []).map(account => {
+        const { label, tone } = KEY_STATES[account.state];
+        const count = counts[account.id] ?? 0;
+        // Its region as well: that can be all that tells two apart.
+        const about = [
+          account.named ? account.account : null,
+          ...Object.values(account.settings),
+          count ? `${count} ordered` : 'Nothing ordered yet',
+        ];
+        return (
+          <PickCard
+            key={account.id}
+            C={C}
+            on={account.id === selected}
+            onSelect={() => onSelect(account.id)}
+            top={<Words C={C} title={account.label} detail={about.filter(Boolean).join(' · ')} />}
+            action={
+              onManage && (
+                <SideButton C={C} onClick={() => onManage(account.id)}>
+                  {account.state === 'missing' ? 'Connect' : 'Manage'} →
+                </SideButton>
+              )
+            }
+          >
+            <Pill {...readyTone(C, tone)}>{label}</Pill>
+          </PickCard>
+        );
+      })}
+      {onAdd && (
+        <button
+          type="button"
+          onClick={onAdd}
+          style={{
+            minHeight: '92px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: 'transparent',
+            border: `1px dashed ${C.borderHover}`,
+            borderRadius: '10px',
+            fontFamily: 'inherit',
+            cursor: 'pointer',
+          }}
+        >
+          <span className="evo-button" style={buttonLook(C)}>
+            + Add another account
+          </span>
+        </button>
+      )}
     </div>
   );
 }

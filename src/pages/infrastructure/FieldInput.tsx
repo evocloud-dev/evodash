@@ -5,13 +5,14 @@ import { Field, Form, Provider, RefField, Rule } from '../../clouds/types';
 import { Order, takeFrom } from '../../k8s/orders';
 import { EvoCloudPalette } from '../../palette';
 import { ICON_BUTTON, isForbidden, Loading } from '../../ui/chrome';
-import { Note } from '../selfCheckout/parts';
-import { ChoiceCards, Input, Labelled, Select, smallText, TextButton } from './inputs';
+import { Note, SideButton } from '../selfCheckout/parts';
+import { ChoiceCards, Input, Labelled, Select, smallText } from './inputs';
+import { LookupInput } from './LookupInput';
 
 /** What a question answered with something else on the same cloud needs. */
 export interface Picking {
   provider: Provider;
-  /** Everything ordered on this cloud, to pick from. */
+  /** Everything ordered on the same account, to pick from. */
   orders: Order[];
   /** Open the form of another kind of thing, for a list with nothing in it. */
   onOrderOther: (resource: string) => void;
@@ -76,6 +77,19 @@ export function FieldInput(props: Props) {
       return (
         <Labelled {...label}>
           {props.picking && <RefInput {...props} {...props.picking} field={field} id={id} />}
+        </Labelled>
+      );
+    case 'lookup':
+      return (
+        <Labelled {...label} group>
+          <LookupInput
+            C={C}
+            id={id}
+            field={field}
+            value={value ?? null}
+            bad={!!problem}
+            onChange={onChange}
+          />
         </Labelled>
       );
     case 'rules':
@@ -210,9 +224,9 @@ function RefInput({
         </Loading>
       )}
       {choices.length === 0 && !byHand && (
-        <TextButton C={C} onClick={() => onOrderOther(field.resource)}>
+        <SideButton C={C} onClick={() => onOrderOther(field.resource)}>
           Order one first: {resource.name} →
-        </TextButton>
+        </SideButton>
       )}
       {error && (
         <span role="alert" style={{ ...smallText(C), color: C.danger }}>
@@ -334,11 +348,11 @@ function RulesInput({
           )}
         </div>
       ))}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
         {USUAL.map(({ label, rules: added }) => (
-          <TextButton key={label} C={C} onClick={() => onChange([...rules, ...added])}>
+          <SideButton key={label} C={C} onClick={() => onChange([...rules, ...added])}>
             + {label}
-          </TextButton>
+          </SideButton>
         ))}
       </div>
     </div>

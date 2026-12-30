@@ -2,7 +2,7 @@
 import yaml from 'js-yaml';
 import React from 'react';
 import { GATEWAY_PORT, loginOf, modelsIn } from '../../ai/gateway';
-import { toolIn } from '../../ai/mcpServers';
+import { isPrivate } from '../../ai/mcpServers';
 import { MODEL_PORT, modelHost, modelIn, pageOf } from '../../ai/models';
 import { MiddlewareOrder } from '../../middleware/types';
 import { EvoCloudPalette } from '../../palette';
@@ -47,7 +47,7 @@ export function aboutIt({ kind, object, detail }: MiddlewareOrder): KeyValue[] {
     default:
       return [
         { k: 'Gives', v: detail },
-        ...(toolIn(object) ? [{ k: 'Image', v: object.spec.image }] : []),
+        ...(object.spec.image !== detail ? [{ k: 'Image', v: object.spec.image }] : []),
       ];
   }
 }
@@ -188,7 +188,7 @@ function UseTool({ C, order }: UsageProps) {
     <>
       <p style={text}>Give an assistant in this cluster this address, as a remote MCP server:</p>
       <CodeBox C={C} code={url} label={name} what="address" />
-      {toolIn(object)?.isPrivate && (
+      {isPrivate(object) && (
         <p style={text}>The assistant has to run in the namespace {namespace}.</p>
       )}
       <p style={text}>

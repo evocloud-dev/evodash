@@ -68,7 +68,7 @@ export interface ChoiceField extends FieldBase {
   type: 'choice';
   choices: Choice[];
   start?: string;
-  /** Show them side by side, for a few that need a word of explanation. */
+  /** Show them side by side: for up to about six that are always the same. */
   cards?: boolean;
 }
 
@@ -77,6 +77,8 @@ export interface SwitchField extends FieldBase {
   start?: boolean;
   /** What to know before switching it on. */
   warning?: string;
+  /** It only changes what the form shows, so it is no part of the order. */
+  isView?: boolean;
 }
 
 /**
@@ -114,7 +116,38 @@ export interface Rule {
   from: string;
 }
 
-export type Field = TextField | NumberField | ChoiceField | SwitchField | RefField | RulesField;
+/** One thing in a long list from outside. */
+export interface LookupItem {
+  id: string;
+  label: string;
+  detail: string;
+  /** Who made it. */
+  from: string;
+  /** Its own page. */
+  link?: string;
+  /** What it can do, a word or two each. */
+  can?: string[];
+  /** What else to find it by. */
+  words?: string[];
+}
+
+/** Picked by searching a list that is read when the question is shown. The answer is the item. */
+export interface LookupField extends FieldBase {
+  type: 'lookup';
+  load: () => Promise<LookupItem[]>;
+  placeholder: string;
+  /** Said when the list cannot be read. */
+  failed: string;
+}
+
+export type Field =
+  | TextField
+  | NumberField
+  | ChoiceField
+  | SwitchField
+  | RefField
+  | RulesField
+  | LookupField;
 
 /** Something the module hands back that is worth showing. */
 export interface Result {
@@ -190,7 +223,7 @@ export interface Provider {
   key: {
     /** What the provider calls it: "API token", "access key". */
     called: string;
-    /** The Secret the modules' guide names. */
+    /** The Secret the modules' guide names. See `secretOf` for a second account. */
     secret: string;
     fields: KeyField[];
     /** How to get one, click by click. */

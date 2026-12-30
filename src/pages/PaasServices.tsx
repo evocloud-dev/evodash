@@ -20,8 +20,6 @@ import {
   DataTable,
   EvoPage,
   fuzzyMatchAny,
-  GhostButton,
-  Loading,
   Mono,
   Pill,
   SearchBox,
@@ -36,9 +34,9 @@ import { InstallProgram } from './paas/InstallProgram';
 import { ServiceForm } from './paas/ServiceForm';
 import { ServicePanel } from './paas/ServicePanel';
 import { usePrograms } from './paas/usePrograms';
-import { Note } from './selfCheckout/parts';
-import { ProductCard } from './selfCheckout/ProductCard';
-import { ProductGroup } from './selfCheckout/products';
+import { MissingOrder, Note, SideButton } from './selfCheckout/parts';
+import { ProductCard, ProductMark } from './selfCheckout/ProductCard';
+import { iconOf, ProductGroup } from './selfCheckout/products';
 
 /** What the side panel shows. */
 type Open =
@@ -52,6 +50,8 @@ export default function PaasServices({ group }: { group: ProductGroup }) {
   const { databases, loading, unreadable } = useDatabases();
   const programs = usePrograms();
   const [open, setOpen] = React.useState<Open | null>(null);
+  /** The order last shown, to tell one that is gone from one that is not there yet. */
+  const seen = React.useRef<string | null>(null);
   /** Forms being filled in: by service for a new one, by order for a change. */
   const [drafts, setDrafts] = React.useState<Record<string, Form>>({});
   const [search, setSearch] = React.useState('');
@@ -142,9 +142,9 @@ export default function PaasServices({ group }: { group: ProductGroup }) {
       summary={`${group.what} They run inside this cluster, so you need no cloud account.`}
       actions={
         orders.length > 0 && (
-          <GhostButton C={C} onClick={showOrders}>
+          <SideButton C={C} onClick={showOrders}>
             See your services ({orders.length})
-          </GhostButton>
+          </SideButton>
         )
       }
     >
@@ -232,11 +232,13 @@ export default function PaasServices({ group }: { group: ProductGroup }) {
   }
 
   function panel() {
+    let productId: string | undefined;
     let title = '';
     let subtitle: string | undefined;
     let content: React.ReactNode = null;
 
     if (open?.view === 'install') {
+      productId = open.service.id;
       title = `Install ${open.service.program.name}`;
       subtitle = `For ${open.service.name}`;
       content = (
@@ -249,16 +251,21 @@ export default function PaasServices({ group }: { group: ProductGroup }) {
         />
       );
     } else if (open?.view === 'new') {
+      productId = open.service.id;
       title = `Order: ${open.service.name}`;
       subtitle = 'Inside this cluster';
       content = formFor(open.service, open.service.id);
     } else if (open) {
       const order = orders.find(o => o.key === open.key);
+      if (order) {
+        seen.current = order.key;
+      }
       title = order ? (open.view === 'edit' ? `Change ${order.name}` : order.name) : 'Your service';
       subtitle = order?.service.name;
+      productId = order?.service.id;
       content = !order ? (
         // One just ordered is not in the watched list for a moment.
-        <Loading C={C}>Looking for it. If you just ordered it, it shows here in a moment.</Loading>
+        <MissingOrder C={C} openKey={open.key} seen={seen.current} />
       ) : open.view === 'edit' ? (
         formFor(order.service, order.key, order)
       ) : (
@@ -273,7 +280,14 @@ export default function PaasServices({ group }: { group: ProductGroup }) {
       );
     }
     return (
-      <SidePanel C={C} open={!!open} title={title} subtitle={subtitle} onClose={close}>
+      <SidePanel
+        C={C}
+        open={!!open}
+        icon={productId && <ProductMark C={C} icon={iconOf(group, productId)} size={34} />}
+        title={title}
+        subtitle={subtitle}
+        onClose={close}
+      >
         <div style={{ padding: '18px' }}>{content}</div>
       </SidePanel>
     );

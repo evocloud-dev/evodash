@@ -1,6 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PROVIDERS } from '../clouds';
-import { addModules, connectionOf, forgetKey, homeOf, saveKey, sourceOf } from './cloudKeys';
+import {
+  Account,
+  accountsOf,
+  addModules,
+  forgetKey,
+  homeOf,
+  nameProblem,
+  renameAccount,
+  saveKey,
+  sourceOf,
+  twinOf,
+} from './cloudKeys';
 
 const api = vi.hoisted(() => ({
   request: vi.fn(),
@@ -67,42 +78,135 @@ describe('the modules of a cloud', () => {
   });
 });
 
-describe('a key', () => {
-  it('is looked for without being read', async () => {
-    api.request.mockResolvedValue({
-      metadata: {
-        annotations: {
-          'evocloud.dev/account': 'account 1',
-          'evocloud.dev/settings': '{"AWS_REGION":"eu-west-1"}',
-        },
+/** A Secret as the cluster describes it, without what is in it. */
+const described = (name: string, annotations: Record<string, string> = {}) => ({
+  metadata: { name, annotations },
+});
+
+/** A cluster with these Secrets. A number is the error it answers with instead. */
+function cluster(listed: object[] | number, byName: Record<string, object | number> = {}) {
+  api.request.mockImplementation(async (path: string) => {
+    const answer = path.includes('labelSelector')
+      ? typeof listed === 'number'
+        ? listed
+        : { items: listed }
+      : byName[path.split('/').pop()!] ?? 404;
+    if (typeof answer === 'number') {
+      throw { status: answer };
+    }
+    return answer;
+  });
+}
+
+describe('the accounts of a cloud', () => {
+  const work = described('aws-credentials-work', {
+    'evocloud.dev/account-name': 'Work',
+    'evocloud.dev/account': 'account 2',
+    'evocloud.dev/settings': '{"AWS_REGION":"eu-west-1"}',
+  });
+  const first = described('aws-credentials', { 'evocloud.dev/account': 'account 1' });
+
+  it('are looked for without reading a key', async () => {
+    cluster([work, first]);
+    const { accounts, complete } = await accountsOf(aws, 'flux-system', []);
+    expect(complete).toBe(true);
+    expect(accounts).toEqual([
+      {
+        id: '',
+        label: 'Account 1',
+        named: false,
+        state: 'connected',
+        account: 'account 1',
+        checked: null,
+        settings: {},
       },
-    });
-    await expect(connectionOf(aws, 'flux-system')).resolves.toEqual({
-      state: 'connected',
-      account: 'account 1',
-      checked: null,
-      settings: { AWS_REGION: 'eu-west-1' },
+      {
+        id: 'work',
+        label: 'Work',
+        named: true,
+        state: 'connected',
+        account: 'account 2',
+        checked: null,
+        settings: { AWS_REGION: 'eu-west-1' },
+      },
+    ]);
+    api.request.mock.calls.forEach(([, { headers }]) =>
+      expect(headers.Accept).toContain('as=PartialObjectMetadata')
+    );
+    expect(api.request.mock.calls[0][0]).toBe(
+      `${SECRETS}?labelSelector=evocloud.dev%2Fcloud%3Daws`
+    );
+  });
+
+  it('leave out other Secrets of the cloud', async () => {
+    cluster([described('aws-network-web-outputs'), work]);
+    const { accounts } = await accountsOf(aws, 'flux-system', []);
+    expect(accounts.map(a => a.id)).toEqual(['work']);
+  });
+
+  it('count one that was made by hand, without a label', async () => {
+    cluster([], { 'aws-credentials': described('aws-credentials') });
+    const { accounts } = await accountsOf(aws, 'flux-system', []);
+    expect(accounts).toMatchObject([{ id: '', label: 'First account', state: 'connected' }]);
+  });
+
+  it('include one whose key is gone while orders are on it', async () => {
+    cluster([first]);
+    const { accounts } = await accountsOf(aws, 'flux-system', ['', 'work']);
+    expect(accounts.map(a => [a.id, a.label, a.state])).toEqual([
+      ['', 'Account 1', 'connected'],
+      ['work', 'Work', 'missing'],
+    ]);
+  });
+
+  it('are those with orders for who may not list them', async () => {
+    cluster(403, { 'aws-credentials-work': work, 'aws-credentials': 403 });
+    const found = await accountsOf(aws, 'flux-system', ['work']);
+    expect(found.complete).toBe(false);
+    expect(found.accounts).toMatchObject([
+      { id: '', state: 'unknown' },
+      { id: 'work', state: 'connected' },
+    ]);
+  });
+
+  it('are none, and have nowhere to go without the namespace', async () => {
+    cluster([], { 'flux-system': {} });
+    expect(await accountsOf(aws, 'flux-system', [])).toMatchObject({
+      accounts: [],
       homeless: false,
     });
-    expect(api.request.mock.calls[0][1].headers.Accept).toContain('PartialObjectMetadata');
+    cluster(404);
+    expect((await accountsOf(aws, 'flux-system', [])).homeless).toBe(true);
   });
 
-  it('is missing, or not for this user to see', async () => {
-    api.request.mockRejectedValueOnce({ status: 404 }).mockResolvedValueOnce({});
-    expect(await connectionOf(aws, 'flux-system')).toMatchObject({
-      state: 'missing',
-      homeless: false,
-    });
-    api.request.mockRejectedValueOnce({ status: 403 });
-    expect((await connectionOf(aws, 'flux-system')).state).toBe('unknown');
+  const others = [
+    { id: '', label: 'Personal', account: 'account 1', settings: { AWS_REGION: 'eu-west-1' } },
+  ] as unknown as Account[];
+
+  it('have names of their own', () => {
+    expect(nameProblem(' personal ', others)).toMatch(/already/);
+    expect(nameProblem('Work', others)).toBeNull();
+    expect(nameProblem('x'.repeat(31), others)).toMatch(/30/);
   });
 
-  it('has nowhere to go without its namespace', async () => {
-    api.request.mockRejectedValue({ status: 404 });
-    expect((await connectionOf(aws, 'flux-system')).homeless).toBe(true);
-    expect(api.request).toHaveBeenLastCalledWith('/api/v1/namespaces/flux-system');
+  it('are not added twice, unless for another region', () => {
+    expect(twinOf(others, 'account 1', { AWS_REGION: 'eu-west-1' })).toBe(others[0]);
+    expect(twinOf(others, 'account 1', { AWS_REGION: 'us-east-1' })).toBeUndefined();
+    expect(twinOf(others, 'account 2', { AWS_REGION: 'eu-west-1' })).toBeUndefined();
+    // Hetzner does not say whose token it is.
+    expect(twinOf([{ ...others[0], account: null }], null, {})).toBeUndefined();
   });
 
+  it('can be called something else', async () => {
+    await renameAccount(aws, 'flux-system', 'work', ' Client A ');
+    const [path, sent] = api.patch.mock.calls[0];
+    expect(path).toBe(`${SECRETS}/aws-credentials-work`);
+    expect(sent.metadata.annotations).toEqual({ 'evocloud.dev/account-name': 'Client A' });
+    expect(sent).not.toHaveProperty('stringData');
+  });
+});
+
+describe('a key', () => {
   it('replaces the one before', async () => {
     api.patch.mockResolvedValue({});
     await saveKey(hetzner, 'flux-system', { HCLOUD_TOKEN: ' abc ' }, { account: null });
@@ -120,6 +224,31 @@ describe('a key', () => {
     expect(path).toBe(SECRETS);
     expect(sent).toMatchObject({ kind: 'Secret', metadata: { name: 'hcloud-credentials' } });
     expect(Object.keys(sent.metadata.annotations)).toEqual(['evocloud.dev/settings']);
+  });
+
+  it('of another account goes beside the first, and never over one that is there', async () => {
+    api.post.mockResolvedValue({});
+    const account = { id: 'work', name: 'Work', isNew: true };
+    await saveKey(hetzner, 'flux-system', { HCLOUD_TOKEN: 'abc' }, null, account);
+    expect(api.patch).not.toHaveBeenCalled();
+    expect(api.post.mock.calls[0][1].metadata).toMatchObject({
+      name: 'hcloud-credentials-work',
+      labels: { 'evocloud.dev/cloud': 'hetzner' },
+      annotations: { 'evocloud.dev/account-name': 'Work' },
+    });
+    api.post.mockRejectedValue({ status: 409 });
+    await expect(
+      saveKey(hetzner, 'flux-system', { HCLOUD_TOKEN: 'abc' }, null, account)
+    ).rejects.toEqual({ status: 409 });
+    expect(api.patch).not.toHaveBeenCalled();
+  });
+
+  it('keeps the name of its account when it is replaced', async () => {
+    api.patch.mockResolvedValue({});
+    await saveKey(hetzner, 'flux-system', { HCLOUD_TOKEN: 'abc' }, null, { id: 'work', name: '' });
+    const [path, sent] = api.patch.mock.calls[0];
+    expect(path).toBe(`${SECRETS}/hcloud-credentials-work`);
+    expect(sent.metadata.annotations).not.toHaveProperty('evocloud.dev/account-name');
   });
 
   it('never ends up beside its Secret', async () => {
@@ -146,6 +275,8 @@ describe('a key', () => {
 
   it('is deleted by its own name', async () => {
     await forgetKey(aws, 'flux-system');
-    expect(api.remove).toHaveBeenCalledWith(`${SECRETS}/aws-credentials`);
+    expect(api.remove).toHaveBeenLastCalledWith(`${SECRETS}/aws-credentials`);
+    await forgetKey(aws, 'flux-system', 'work');
+    expect(api.remove).toHaveBeenLastCalledWith(`${SECRETS}/aws-credentials-work`);
   });
 });

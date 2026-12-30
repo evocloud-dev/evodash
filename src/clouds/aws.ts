@@ -118,7 +118,14 @@ const resources: Resource[] = [
         cards: true,
         hint: 'This only marks it. Order Routes to connect it to the internet.',
       },
-      { type: 'choice', key: 'size', label: 'Size of each', choices: SUBNET_SIZES, start: '24' },
+      {
+        type: 'choice',
+        key: 'size',
+        label: 'Size of each',
+        choices: SUBNET_SIZES,
+        start: '24',
+        cards: true,
+      },
       subnetNumber(ZONES),
     ],
     values: form => ({

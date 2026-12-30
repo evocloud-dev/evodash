@@ -205,36 +205,3 @@ export function ChoiceCards({
     </div>
   );
 }
-
-/** A button that reads as a link, for the lesser thing to do. */
-export function TextButton({
-  C,
-  onClick,
-  danger,
-  children,
-}: {
-  C: EvoCloudPalette;
-  onClick: () => void;
-  danger?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      style={{
-        padding: 0,
-        background: 'transparent',
-        border: 0,
-        color: danger ? C.danger : C.link,
-        fontFamily: 'inherit',
-        fontSize: '12.5px',
-        fontWeight: 600,
-        textAlign: 'left',
-        cursor: 'pointer',
-      }}
-    >
-      {children}
-    </button>
-  );
-}

@@ -14,10 +14,13 @@ import { Middleware } from '../middleware/types';
 import { KubeObject } from '../services/types';
 import { whyStopped } from './models';
 import { meta } from './shared';
+import { answersOf, findTools, ListedTool, programOf, questionsOf } from './toolList';
 
 const ID = 'mcp-servers';
 const BASE = '/apis/toolhive.stacklok.dev/v1beta1';
 const TOOL = 'evocloud.dev/tool';
+/** What one from the list is called there. */
+const TOOL_NAME = 'evocloud.dev/tool-name';
 
 export const McpServer = makeCustomResourceClass({
   apiInfo: [{ group: 'toolhive.stacklok.dev', version: 'v1beta1' }],
@@ -156,7 +159,10 @@ export const TOOLS: Tool[] = [
 ];
 
 const OTHER = 'other';
+const FOUND = 'found';
 const isOther = (form: Form) => form.tool === OTHER;
+const isFound = (form: Form) => form.tool === FOUND;
+const foundIn = (form: Form): ListedTool | null => (isFound(form) && form.found) || null;
 const toolOf = (form: Form) => TOOLS.find(t => t.id === form.tool);
 const usesDatabase = (form: Form) => form.tool === 'postgresql';
 
@@ -166,23 +172,44 @@ const words = (text: unknown) =>
     .filter(Boolean);
 const text = (value: unknown) => String(value ?? '').trim();
 
+/** Its keys: what it reads each from, and what each is called in the Secret. */
+function keysOf(form: Form): { variable: string; key: string; value: string }[] {
+  const found = foundIn(form);
+  if (found) {
+    return answersOf(found, form)
+      .filter(s => s.isSecret)
+      .map(({ name, value }) => ({ variable: name, key: name, value }));
+  }
+  return isOther(form) && text(form.keyName)
+    ? [{ variable: text(form.keyName), key: 'key', value: text(form.keyValue) }]
+    : [];
+}
+
 function specOf(form: Form) {
   const tool = toolOf(form);
-  const port = tool ? tool.port : form.speaks === 'http' ? Number(form.port) : undefined;
-  const args = tool ? tool.args ?? [] : words(form.args);
+  const found = foundIn(form);
+  const known = tool ?? found;
+  const port = known ? known.port : form.speaks === 'http' ? Number(form.port) : undefined;
+  const args = known ? known.args ?? [] : words(form.args);
+  const env = found ? answersOf(found, form).filter(s => !s.isSecret) : [];
+  const keys = keysOf(form);
   return {
-    image: tool ? tool.image : text(form.image),
+    image: known ? known.image : text(form.image),
     ...(port ? { transport: 'streamable-http', mcpPort: port } : { transport: 'stdio' }),
     proxyPort: 8080,
     ...(args.length && { args }),
-    ...(!tool &&
-      text(form.keyName) && {
-        secrets: [{ name: `${form.name}-key`, key: 'key', targetEnvName: text(form.keyName) }],
-      }),
+    ...(env.length && { env: env.map(({ name, value }) => ({ name, value })) }),
+    ...(keys.length && {
+      secrets: keys.map(({ variable, key }) => ({
+        name: `${form.name}-key`,
+        key,
+        targetEnvName: variable,
+      })),
+    }),
     ...tool?.spec?.(form),
     resources: {
       requests: { cpu: '50m', memory: '64Mi' },
-      limits: { cpu: '500m', memory: `${tool?.memory ?? (tool ? 256 : 512)}Mi` },
+      limits: { cpu: '500m', memory: `${tool ? tool.memory ?? 256 : found ? 1024 : 512}Mi` },
     },
   };
 }
@@ -201,7 +228,8 @@ function guardsOf(form: Form, namespace: string): KubeObject[] {
   const tool = toolOf(form);
   const at = (name: string) => ({ name, namespace });
   return [
-    ...(tool?.isPrivate
+    // One from the list may hold keys, or reach what others may not.
+    ...(tool?.isPrivate || isFound(form)
       ? [
           {
             apiVersion: 'networking.k8s.io/v1',
@@ -257,6 +285,10 @@ function guardsOf(form: Form, namespace: string): KubeObject[] {
 const namespaceOf = (form: Form) =>
   usesDatabase(form) ? databaseIn(form).namespace : form.namespace;
 
+/** Only apps in its own namespace may reach it. */
+export const isPrivate = (object: any) =>
+  !!toolIn(object)?.isPrivate || object.metadata.annotations?.[TOOL] === FOUND;
+
 /** Which of ours it is, if any. */
 export const toolIn = (object: any): Tool | undefined =>
   TOOLS.find(t => t.id === object.metadata.annotations?.[TOOL]);
@@ -283,12 +315,24 @@ export const MCP_SERVERS: Middleware = {
           cards: true,
           choices: [
             ...TOOLS.map(({ id, name, what }) => ({ value: id, label: name, detail: what })),
+            { value: FOUND, label: 'Find more tools', detail: 'Search the list ToolHive keeps.' },
             { value: OTHER, label: 'Something else', detail: 'Any MCP server that has an image.' },
           ],
         },
         ...(order
           ? []
           : [
+              {
+                type: 'lookup' as const,
+                key: 'found',
+                label: 'Which tool',
+                placeholder: 'GitHub, database, search the web',
+                hint: 'EvoCloud did not check these. Only use one from somebody you trust.',
+                failed:
+                  'The list could not be read. It is on the internet, so this needs a connection. You can still pick one of the tools above.',
+                load: () => findTools(TOOLS.map(t => programOf(t.image))),
+                when: isFound,
+              },
               {
                 ...namespaceField(namespaces, 'Where it runs.'),
                 when: (form: Form) => !usesDatabase(form),
@@ -313,7 +357,7 @@ export const MCP_SERVERS: Middleware = {
           label: 'Image',
           placeholder: 'ghcr.io/github/github-mcp-server:v2.4.1',
           hint: 'It runs in your cluster, so only use one from somebody you trust.',
-          when: isOther,
+          when: form => isOther(form) || (isFound(form) && !!order),
           editable: true,
           problem: value => (/\s/.test(value.trim()) ? 'An image has no spaces in it.' : null),
         },
@@ -323,9 +367,10 @@ export const MCP_SERVERS: Middleware = {
           label: 'How it talks',
           when: isOther,
           choices: [
-            { value: 'stdio', label: 'Over its own input and output (stdio)' },
-            { value: 'http', label: 'Over the network (streamable HTTP)' },
+            { value: 'stdio', label: 'Over its own input and output', detail: 'stdio' },
+            { value: 'http', label: 'Over the network', detail: 'Streamable HTTP' },
           ],
+          cards: true,
           hint: 'Its own page says which. Most use the first.',
         },
         {
@@ -345,7 +390,7 @@ export const MCP_SERVERS: Middleware = {
           start: '',
           placeholder: 'stdio --read-only',
           hint: 'Words with a space between them, if its page asks for any.',
-          when: isOther,
+          when: form => isOther(form) || (isFound(form) && !!order),
           editable: true,
         },
         {
@@ -372,13 +417,22 @@ export const MCP_SERVERS: Middleware = {
           when: form => isOther(form) && !order && !!text(form.keyName),
         },
       ],
+      more: form => {
+        const found = foundIn(form);
+        return found && !order ? questionsOf(found, form) : [];
+      },
       notes: form => {
         const tool = toolOf(form);
         return [
           ...(tool?.notes ?? []),
-          tool?.isPrivate
-            ? 'It asks for no key. Only apps in the same namespace can reach it, if the network of this cluster can keep others out.'
-            : 'Every app in the cluster can use it. It asks for no key.',
+          ...(foundIn(form)?.settings.some(s => s.isSecret)
+            ? [
+                'Its keys are kept in a Secret. Everybody who can reach this server uses them, so give them as few rights as you can.',
+              ]
+            : []),
+          tool?.isPrivate || isFound(form)
+            ? 'Apps need no key to use it. Only those in the same namespace can reach it, if the network of this cluster can keep others out.'
+            : 'Every app in the cluster can use it, without a key.',
           ...(order ? ['It restarts when its settings change.'] : []),
         ];
       },
@@ -389,7 +443,12 @@ export const MCP_SERVERS: Middleware = {
   object: form => ({
     apiVersion: 'toolhive.stacklok.dev/v1beta1',
     kind: 'MCPServer',
-    metadata: { annotations: { [TOOL]: form.tool } },
+    metadata: {
+      annotations: {
+        [TOOL]: form.tool,
+        ...(foundIn(form) && { [TOOL_NAME]: foundIn(form)!.label }),
+      },
+    },
     spec: specOf(form),
   }),
   along: (form, before) =>
@@ -397,14 +456,16 @@ export const MCP_SERVERS: Middleware = {
       ? []
       : [
           ...guardsOf(form, namespaceOf(form)),
-          ...(isOther(form) && text(form.keyName)
+          ...(keysOf(form).length
             ? [
                 {
                   apiVersion: 'v1',
                   kind: 'Secret',
                   metadata: meta(form, '-key'),
                   type: 'Opaque',
-                  stringData: { key: text(form.keyValue) },
+                  stringData: Object.fromEntries(
+                    keysOf(form).map(({ key, value }) => [key, value])
+                  ),
                 },
               ]
             : []),
@@ -421,7 +482,7 @@ export const MCP_SERVERS: Middleware = {
     }
   },
   read: object => ({
-    tool: toolIn(object)?.id ?? OTHER,
+    tool: toolIn(object)?.id ?? (object.metadata.annotations?.[TOOL] === FOUND ? FOUND : OTHER),
     ...(!toolIn(object) && {
       image: object.spec.image,
       speaks: object.spec.transport === 'stdio' ? 'stdio' : 'http',
@@ -432,7 +493,7 @@ export const MCP_SERVERS: Middleware = {
   describe: object => {
     const { phase, message } = object.status ?? {};
     return {
-      detail: toolIn(object)?.name ?? object.spec.image,
+      detail: toolIn(object)?.name ?? object.metadata.annotations?.[TOOL_NAME] ?? object.spec.image,
       state:
         phase === 'Ready'
           ? { state: 'ready', label: 'Ready' }

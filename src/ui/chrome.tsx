@@ -95,6 +95,7 @@ export const evoCss = (C: EvoCloudPalette) => `
 .evo-card:hover { border-color: ${C.brandBorder}; background: ${C.surfaceHover}; }
 .evo-row:hover { background: ${C.rowHover}; }
 .evo-iconbtn:hover { background: ${C.controlActive}; color: ${C.text}; }
+.evo-button:hover { filter: brightness(1.12); }
 .evo-download:hover { filter: brightness(1.1); }
 .evo-openlink:hover { background: ${C.controlActive}; color: ${C.gold}; }
 .evo-navcard:hover { border-color: ${C.brandBorder}; background: ${C.surfaceHover}; }
@@ -2000,6 +2001,7 @@ function useMainTop(active: boolean): number {
 export function SidePanel({
   C,
   open,
+  icon,
   title,
   subtitle,
   onClose,
@@ -2007,6 +2009,8 @@ export function SidePanel({
 }: {
   C: EvoCloudPalette;
   open: boolean;
+  /** Before the title, such as the logo of what it is about. */
+  icon?: React.ReactNode;
   title: string;
   subtitle?: React.ReactNode;
   onClose: () => void;
@@ -2109,6 +2113,7 @@ export function SidePanel({
             borderRadius: '10px 0 0 0',
           }}
         >
+          {icon}
           <div style={{ minWidth: 0, flex: 1 }}>
             <div style={{ ...CLIP, fontSize: '15px', fontWeight: 600 }}>{title}</div>
             {subtitle && (

@@ -1,17 +1,56 @@
 /** A form's answers: where they start, what is wrong with them, and how they read. */
 
 import { EVERYONE, portsOf } from './shared';
-import { Context, Field, Form, Provider, RefField, Resource, Rule } from './types';
+import { Context, Field, Form, LookupItem, Provider, RefField, Resource, Rule } from './types';
+
+/**
+ * The Secret with the key of an account. A cloud can have several; the first is
+ * '', and its Secret has the name the modules' guide gives, as it had before
+ * there could be more.
+ */
+export const secretOf = (provider: Provider, account: string) =>
+  account ? `${provider.key.secret}-${account}` : provider.key.secret;
+
+/** The account whose key is in this Secret. Null when it is not one of this cloud. */
+export function accountIn(provider: Provider, secret: string): string | null {
+  const first = provider.key.secret;
+  if (secret === first) {
+    return '';
+  }
+  return secret.startsWith(`${first}-`) ? secret.slice(first.length + 1) : null;
+}
+
+/** Part of the name of every order on the account, so short. */
+const LONGEST_ACCOUNT = 12;
+
+/** What to call an account in the cluster, after the name somebody gave it. */
+export function accountId(name: string, taken: string[]): string {
+  const plain =
+    name
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .slice(0, LONGEST_ACCOUNT)
+      .replace(/^-|-$/g, '') || 'account';
+  let id = plain;
+  for (let n = 2; taken.includes(id); n++) {
+    id = `${plain.slice(0, LONGEST_ACCOUNT - `-${n}`.length)}-${n}`.replace('--', '-');
+  }
+  return id;
+}
 
 /**
  * An order's name in the cluster. The controller names a pod after it with
- * "-tf-runner" behind, and a pod's name may be 63 long.
+ * "-tf-runner" behind, and a pod's name may be 63 long. The account is part of
+ * it, so that two accounts can both have a "web".
  */
-export const orderName = (provider: Provider, resource: Resource, name: string) =>
-  `${provider.id}-${resource.id}-${name}`;
+export const orderName = (provider: Provider, resource: Resource, name: string, account = '') =>
+  `${provider.id}-${resource.id}-${account && `${account}--`}${name}`;
 
-export const longestName = (provider: Provider, resource: Resource) =>
-  Math.min(40, 63 - '-tf-runner'.length - orderName(provider, resource, '').length);
+export const longestName = (provider: Provider, resource: Resource, account = '') =>
+  Math.min(40, 63 - '-tf-runner'.length - orderName(provider, resource, '', account).length);
 
 /** Anything with questions: what a cloud makes, or a service in this cluster. */
 type Asks = Pick<Resource, 'fields' | 'nameProblem'>;
@@ -26,6 +65,7 @@ function startOf(field: Field): unknown {
     case 'switch':
       return field.start ?? false;
     case 'ref':
+    case 'lookup':
       return null;
     case 'rules':
       return [{ port: '443', protocol: 'tcp', from: EVERYONE }];
@@ -62,6 +102,9 @@ function problemOf(field: Field, form: Form, context: Context): string | null {
   if (field.type === 'ref') {
     return refProblem(field, value) ?? field.problem?.(value, form, context) ?? null;
   }
+  if (field.type === 'lookup' && !value) {
+    return 'Pick one.';
+  }
   if (field.type === 'number') {
     const { min, max } = field;
     if (!/^\d+$/.test(String(value)) || Number(value) < min || Number(value) > max) {
@@ -72,6 +115,17 @@ function problemOf(field: Field, form: Form, context: Context): string | null {
     return field.optional ? null : 'This is needed.';
   }
   return field.problem?.(value, form, context) ?? null;
+}
+
+/** Those with every word somebody typed, the ones called that first. */
+export function matching<T extends LookupItem>(items: T[], search: string): T[] {
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+  const inName = (item: T) => words.every(word => item.label.toLowerCase().includes(word));
+  const found = items.filter(item => {
+    const all = [item.label, item.detail, item.from, ...(item.words ?? [])].join(' ').toLowerCase();
+    return words.every(word => all.includes(word));
+  });
+  return [...found.filter(inName), ...found.filter(item => !inName(item))];
 }
 
 export type Problems = Record<string, string>;
@@ -123,7 +177,9 @@ function readable(field: Field, value: any): string {
       // Without a value it is only the invitation to pick one.
       return value ? field.choices.find(c => c.value === value)?.label ?? String(value) : '';
     case 'switch':
-      return value ? 'Yes' : 'No';
+      return field.isView ? '' : value ? 'Yes' : 'No';
+    case 'lookup':
+      return value?.label ?? '';
     case 'number':
       return `${value}${field.unit ? ` ${field.unit}` : ''}`;
     case 'rules':

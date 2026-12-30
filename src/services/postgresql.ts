@@ -76,6 +76,7 @@ export const postgresql: Service = {
         { value: '17', label: '17' },
         { value: '16', label: '16' },
       ],
+      cards: true,
       hint: 'Take the newest, unless your app asks for another.',
     },
     {

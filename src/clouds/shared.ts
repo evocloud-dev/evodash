@@ -15,10 +15,10 @@ export const anyRange = (value: string) =>
 /* ----------------------------------------------------------------- subnets */
 
 export const SUBNET_SIZES: Choice[] = [
-  { value: '20', label: 'Large: about 4,000 addresses' },
-  { value: '22', label: 'Medium: about 1,000 addresses' },
-  { value: '24', label: 'Standard: about 250 addresses' },
-  { value: '26', label: 'Small: about 60 addresses' },
+  { value: '20', label: 'About 4,000 addresses', detail: 'Large' },
+  { value: '22', label: 'About 1,000 addresses', detail: 'Medium' },
+  { value: '24', label: 'About 250 addresses', detail: 'Standard' },
+  { value: '26', label: 'About 60 addresses', detail: 'Small' },
 ];
 
 /** The ranges a subnet form asks for: `count` in a row, one per zone. */
