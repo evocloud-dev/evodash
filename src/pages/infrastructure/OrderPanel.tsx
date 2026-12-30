@@ -388,7 +388,7 @@ function FileButton({ C, order, result }: { C: EvoCloudPalette; order: Order; re
         </MainButton>
       </div>
       <span style={{ fontSize: '12px', lineHeight: 1.5, color: C.textDim }}>
-        Keep it to yourself: whoever has this file gets in.
+        Keep this file private. Anyone with a copy can gain access.
       </span>
       {error && (
         <Note C={C} bad>

@@ -70,10 +70,10 @@ export function ConfirmDelete({
       )}
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
         <MainButton C={C} busy={busy} disabled={!isHarmless && typed.trim() !== title} onClick={go}>
-          {busy ? 'Deleting' : isHarmless ? 'Cancel the order' : 'Delete it'}
+          {busy ? 'Deleting' : isHarmless ? 'Cancel the order' : 'Delete'}
         </MainButton>
         <TextButton C={C} onClick={() => setAsking(false)}>
-          Keep it
+          Cancel
         </TextButton>
       </div>
     </div>
