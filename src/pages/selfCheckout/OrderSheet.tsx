@@ -114,7 +114,7 @@ export function OrderSheet({
       id="field-purpose"
       label="Note"
       optional
-      hint="What you need it for. Helps whoever looks at it later."
+      hint="Describe its purpose for future reference."
     >
       <Input
         C={C}

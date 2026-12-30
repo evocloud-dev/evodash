@@ -196,7 +196,7 @@ const ask: Middleware['ask'] = async (around, order) => {
           const addresses = addressesOf(value);
           return addresses.length
             ? addresses.map(a => problemFor(a, issuerIn(form))).find(Boolean) ?? null
-            : 'This is needed.';
+            : 'This field is required.';
         },
       },
       namespaceField(namespaces, 'The one with the Gateway or Ingress that will use it.'),
@@ -326,7 +326,7 @@ export function certificateState(json: any, now = Date.now()): Readiness {
   }
   return ready?.status === 'True'
     ? { state: 'ready', label: 'Ready', message: ready.message }
-    : { state: 'reconciling', label: 'Being made', message: ready?.message };
+    : { state: 'reconciling', label: 'Provisioning', message: ready?.message };
 }
 
 /** The certificate only says that it is being made. The reason is on what was made to get it. */

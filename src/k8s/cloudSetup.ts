@@ -43,7 +43,7 @@ export const PROGRAMS: Program[] = [
   {
     ...packedAs('tofu'),
     name: 'tofu-controller',
-    does: 'follows those instructions and creates what was ordered.',
+    does: 'follows those instructions and creates Order Details.',
     docs: 'https://flux-iac.github.io/tofu-controller/getting_started/',
     kind: '/apis/infra.contrib.fluxcd.io/v1alpha2/terraforms',
     image: /(^|\/)(tofu|tf)-controller([:@]|$)/,

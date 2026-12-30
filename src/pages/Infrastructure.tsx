@@ -1,7 +1,7 @@
 /**
  * Self-Checkout, Infrastructure — order servers, networks and storage on a cloud.
  *
- * Pick a cloud, connect it with its key, order from what EvoCloud can make there,
+ * Select a cloud provider, connect it with its key, order from what EvoCloud can make there,
  * then approve, change or delete what was ordered. The clouds, what each has and
  * what each form asks are in src/clouds; what an order is, is in k8s/orders.ts.
  */
@@ -148,7 +148,7 @@ export default function Infrastructure() {
 
   const isBlocked = setup !== 'ready' && setup !== 'loading';
   let summary =
-    'Servers, clusters, networks and storage of your own. Connect a cloud, order what you need, and an admin approves it.';
+    'Request cloud resources from your selected infrastructure provider. All orders require administrator approval before provisioning.';
   if (waiting) {
     summary += ` ${waiting} ${waiting === 1 ? 'order needs' : 'orders need'} approval.`;
   }
@@ -190,7 +190,7 @@ export default function Infrastructure() {
         </div>
       )}
 
-      <SectionHeading C={C} label="1. Pick a cloud" count={clouds.length} />
+      <SectionHeading C={C} label="1. Select a cloud provider" count={clouds.length} />
       <CloudCards
         C={C}
         clouds={clouds}
@@ -210,7 +210,7 @@ export default function Infrastructure() {
       <section style={{ marginBottom: '26px' }}>
         <SectionHeading
           C={C}
-          label={`2. Order on ${cloud.provider.name}`}
+          label={`2. Request resources on ${cloud.provider.name}`}
           count={new Set(cloud.provider.resources.map(r => r.kind)).size}
         />
         <div
@@ -358,7 +358,7 @@ export default function Infrastructure() {
         // An order just placed is not in the watched list for a moment.
         content = (
           <Loading C={C}>
-            Looking for this order. If you just placed it, it shows here in a moment.
+            Looking for your order. If you just placed it, it should appear here shortly.
           </Loading>
         );
       } else if (open.view === 'edit' && order.form) {

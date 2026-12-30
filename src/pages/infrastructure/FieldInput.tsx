@@ -191,7 +191,7 @@ function RefInput({
         choices={[
           {
             value: '',
-            label: choices.length ? 'Pick one' : 'You have not ordered one here yet',
+            label: choices.length ? 'Select one' : 'Order a new one',
             disabled: true,
           },
           ...choices.map(o => ({
@@ -201,7 +201,7 @@ function RefInput({
           })),
           ...(field.byHand === false
             ? []
-            : [{ value: BY_HAND, label: 'One made somewhere else, I will type it in' }]),
+            : [{ value: BY_HAND, label: 'Use an existing' }]),
         ]}
       />
       {reading && (
@@ -211,7 +211,7 @@ function RefInput({
       )}
       {choices.length === 0 && !byHand && (
         <TextButton C={C} onClick={() => onOrderOther(field.resource)}>
-          Order one first: {resource.name} →
+          Order a new: {resource.name} →
         </TextButton>
       )}
       {error && (

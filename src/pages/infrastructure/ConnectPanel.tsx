@@ -520,7 +520,7 @@ function Disconnect({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
       <Note C={C}>
         This deletes the {provider.key.called} from the cluster. It keeps working at {provider.name}{' '}
-        until you delete it there too.
+        until you delete it.
       </Note>
       {error && (
         <Note C={C} bad>
@@ -532,7 +532,7 @@ function Disconnect({
           {busy ? 'Disconnecting' : 'Disconnect'}
         </MainButton>
         <TextButton C={C} onClick={() => setAsking(false)}>
-          Keep it
+          Cancel
         </TextButton>
       </div>
     </div>
