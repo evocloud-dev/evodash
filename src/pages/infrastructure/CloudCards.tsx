@@ -51,7 +51,7 @@ function stateOf(C: EvoCloudPalette, { accounts, source }: Cloud) {
     return { label: 'Checking', tone: readyTone(C, 'unknown'), busy: true };
   }
   if (accounts.length === 0) {
-    return { label: 'Not connected', tone: readyTone(C, 'unknown') };
+    return { label: 'Disconnected', tone: readyTone(C, 'unknown') };
   }
   if (!source || source.problem || accounts.some(a => a.state === 'missing')) {
     return { label: 'Needs attention', tone: readyTone(C, 'failed') };
@@ -237,7 +237,7 @@ export function AccountCards({
         const about = [
           account.named ? account.account : null,
           ...Object.values(account.settings),
-          count ? `${count} ordered` : 'Nothing ordered yet',
+          count ? `${count} resource(s) ordered` : 'No orders yet.',
         ];
         return (
           <PickCard

@@ -136,7 +136,7 @@ describe('ordering one', () => {
   it('asks to pick one, then for what that one needs', async () => {
     expect((await asksFor(order({ found: null }))).problems).toEqual({ found: 'Pick one.' });
     const { fields, problems } = await asksFor(order());
-    expect(problems).toEqual({ [key('HUB_TOKEN')]: 'This is needed.' });
+    expect(problems).toEqual({ [key('HUB_TOKEN')]: 'This field is required.' });
     const labels = fields.slice(-3).map(f => f.label);
     expect(labels).toEqual(['Hub token', 'Backup key', 'Show 2 more settings']);
     const more = await asksFor(order({ [`more:${hub.id}`]: true }));

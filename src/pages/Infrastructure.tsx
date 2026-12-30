@@ -1,7 +1,7 @@
 /**
  * Self-Checkout, Infrastructure — order servers, networks and storage on a cloud.
  *
- * Pick a cloud and an account there, order from what EvoCloud can make on it, then
+ * Select a cloud provider and an account there, order from what EvoCloud can make on it, then
  * approve, change or delete what was ordered. Orders stay on the account they were
  * placed on; picking another only decides where new ones go. The clouds, what each has and
  * what each form asks are in src/clouds; what an order is, is in k8s/orders.ts.
@@ -192,7 +192,7 @@ export default function Infrastructure() {
 
   const isBlocked = setup !== 'ready' && setup !== 'loading';
   let summary =
-    'Servers, clusters, networks and storage of your own. Connect a cloud, order what you need, and an admin approves it.';
+    'Request cloud resources from your selected infrastructure provider. All orders require administrator approval before provisioning.';
   if (waiting) {
     summary += ` ${waiting} ${waiting === 1 ? 'order needs' : 'orders need'} approval.`;
   }
@@ -234,7 +234,7 @@ export default function Infrastructure() {
         </div>
       )}
 
-      <SectionHeading C={C} label="1. Pick a cloud" count={clouds.length} />
+      <SectionHeading C={C} label="1. Select a cloud provider" count={clouds.length} />
       <CloudCards
         C={C}
         clouds={clouds}
@@ -252,7 +252,7 @@ export default function Infrastructure() {
 
       {account && (
         <>
-          <SectionHeading C={C} label="2. Pick an account" count={cloud.accounts!.length} />
+          <SectionHeading C={C} label="2. Select an account" count={cloud.accounts!.length} />
           <AccountCards
             C={C}
             cloud={cloud}
@@ -282,8 +282,8 @@ export default function Infrastructure() {
           C={C}
           label={
             account
-              ? `3. Order on ${cloud.provider.name}, ${account.label}`
-              : `2. Order on ${cloud.provider.name}`
+              ? `3. Request resources on ${cloud.provider.name}, ${account.label}`
+              : `2. Request resources on ${cloud.provider.name}`
           }
           count={new Set(cloud.provider.resources.map(r => r.kind)).size}
         />

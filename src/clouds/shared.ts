@@ -4,7 +4,8 @@ import { Choice, Form, NumberField, Rule, RulesField } from './types';
 
 export const EVERYONE = '0.0.0.0/0';
 
-export const filled = (value: unknown) => (String(value ?? '').trim() ? null : 'This is needed.');
+export const filled = (value: unknown) =>
+  String(value ?? '').trim() ? null : 'This field is required.';
 
 export const wholeNumber = (value: string) =>
   /^[1-9]\d{0,14}$/.test(value.trim()) ? null : 'This is a number, like 11833724.';

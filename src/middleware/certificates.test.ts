@@ -239,7 +239,7 @@ describe('reading', () => {
 
   const failed = { type: 'Issuing', status: 'False', reason: 'Failed', message: 'refused' };
   it.each([
-    ['Being made', 'reconciling', {}],
+    ['Provisioning', 'reconciling', {}],
     ['Ready', 'ready', { ...ready, notAfter: '2027-03-01T00:00:00Z' }],
     ['Expired', 'failed', { ...ready, notAfter: '2026-12-01T00:00:00Z' }],
     ['Failed', 'failed', { conditions: [failed], lastFailureTime: 'x' }],

@@ -25,23 +25,24 @@ import { useMay } from './useMay';
 export const isMoving = ({ state }: Order) => state === 'working' || state === 'removing';
 
 const NEXT: Record<Order['state'], string> = {
-  approval: 'Somebody has to approve this before anything is created.',
-  working: 'This can take a few minutes. The page updates by itself.',
-  ready: 'It is there and can be used.',
-  failed: 'It could not be created or changed.',
-  removing: 'It is being deleted.',
+  approval: 'Administrator approval is required before provisioning can begin.',
+  working:
+    'Provisioning is in progress. This may take a few minutes. The page will refresh automatically.',
+  ready: 'Your resource is available for use.',
+  failed: 'The resource could not be created or updated.',
+  removing: 'Deleting… Your resource is being removed.',
 };
 
 /** What happens after a failure: another try by itself, or nothing until somebody asks. */
 function afterFailure({ failures, limit, stopped, exists }: Order): string {
   if (stopped) {
     return `It failed ${failures === 1 ? 'once' : `${failures} times`}, so it stopped trying.${
-      exists ? ' What is there stays as it was.' : ''
+      exists ? ' After a failure, existing resources remain unchanged.' : ''
     }`;
   }
   if (failures && limit !== null) {
     const left = limit - failures;
-    return `The next try starts by itself in about a minute. ${left} ${
+    return `The system will automatically retry in about a minute. ${left} ${
       left === 1 ? 'try' : 'tries'
     } left.`;
   }
@@ -85,7 +86,7 @@ export function OrderPanel({
         </Pill>
         <span style={{ fontSize: '13px', color: C.textMuted }}>
           {isChange
-            ? 'Somebody has to approve this change.'
+            ? 'Administrator approval is required before provisioning can begin.'
             : order.state === 'failed'
             ? afterFailure(order)
             : NEXT[order.state]}
@@ -118,7 +119,7 @@ export function OrderPanel({
         </>
       )}
 
-      <h3 style={heading}>What was ordered</h3>
+      <h3 style={heading}>Order Details</h3>
       {!order.form && (
         <div style={{ marginBottom: '12px' }}>
           <Note C={C}>
@@ -149,7 +150,7 @@ export function OrderPanel({
 
       {order.state !== 'removing' && (
         <>
-          <h3 style={heading}>{order.untouched ? 'Cancel or turn down' : 'Delete'}</h3>
+          <h3 style={heading}>{order.untouched ? 'Cancel or Reject Order' : 'Delete'}</h3>
           <Delete
             C={C}
             order={order}
@@ -443,7 +444,7 @@ function FileButton({ C, order, result }: { C: EvoCloudPalette; order: Order; re
         </MainButton>
       </div>
       <span style={{ fontSize: '12px', lineHeight: 1.5, color: C.textDim }}>
-        Keep it to yourself: whoever has this file gets in.
+        Keep this file private. Anyone with a copy can gain access.
       </span>
       {error && (
         <Note C={C} bad>
@@ -504,8 +505,8 @@ function Delete({
       title={order.title}
       what={
         order.untouched
-          ? 'Nothing has been created yet, so nothing is lost.'
-          : `${resource.beforeDeleting} This starts at once, needs no approval and cannot be undone.`
+          ? 'No resources have been created yet.'
+          : `${resource.beforeDeleting} No approval is required, and this action cannot be undone.`
       }
       isHarmless={order.untouched}
       onDelete={() => cancel(order)}

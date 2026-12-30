@@ -221,7 +221,7 @@ function stateOf(json: any): Pick<Order, 'state' | 'label' | 'message' | 'plan'>
   if (failures) {
     return { state: 'working', label: `On try ${failures + 1}${ofLimit}`, ...none };
   }
-  return { state: 'working', label: approved ? 'Being made' : 'Being prepared', ...none };
+  return { state: 'working', label: approved ? 'Provisioning' : 'Work in progress', ...none };
 }
 
 /** "system:serviceaccount:kube-system:headlamp" is a mouthful for a table. */

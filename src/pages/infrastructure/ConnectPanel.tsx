@@ -530,8 +530,8 @@ function Modules({ C, cloud }: { C: EvoCloudPalette; cloud: Cloud }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
       <Note C={C}>
-        One thing is missing: EvoCloud’s modules, which create things at {provider.name}. They come
-        from <Code>{REPOSITORY_URL}</Code>.
+        One component is missing — EvoCloud’s Terraform modules, which provision resources on{' '}
+        {provider.name}. These modules are available at <Code>{REPOSITORY_URL}</Code>.
       </Note>
       {error && (
         <Note C={C} bad>
@@ -673,7 +673,7 @@ function Disconnect({
     <div style={{ flexBasis: '100%', display: 'flex', flexDirection: 'column', gap: '10px' }}>
       <Note C={C}>
         This deletes the {provider.key.called} from the cluster. It keeps working at {provider.name}{' '}
-        until you delete it there too.
+        until you delete it.
       </Note>
       {error && (
         <Note C={C} bad>
@@ -685,7 +685,7 @@ function Disconnect({
           {busy ? 'Disconnecting' : 'Disconnect'}
         </MainButton>
         <SideButton C={C} onClick={() => setAsking(false)}>
-          Keep it
+          Cancel
         </SideButton>
       </div>
     </div>

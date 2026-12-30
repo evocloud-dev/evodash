@@ -57,14 +57,14 @@ const network: RefField = {
   take: [
     {
       key: 'id',
-      label: 'Its number',
+      label: 'VPC ID',
       output: 'vpc_id',
       placeholder: '11833724',
       problem: wholeNumber,
     },
     {
       key: 'range',
-      label: 'Its addresses',
+      label: 'VPC CIDR Range',
       output: 'vpc_ip_range',
       placeholder: '10.0.0.0/16',
       problem: anyRange,
@@ -91,10 +91,10 @@ const resources: Resource[] = [
     fields: [],
     values: form => ({ ssh_key_name: form.name }),
     beforeApproving: () => [
-      'EvoCloud makes the key for you and keeps the private half on this cluster. Anyone who may read Secrets here could use it.',
+      'EvoCloud generates your SSH key pair and stores the private key in a Kubernetes Secret on this cluster. Anyone with read access to that Secret can use the key.',
     ],
     beforeDeleting:
-      'Servers made with this key keep working, but new ones cannot use it. The private half on this cluster is deleted too, so download it first if you still need it.',
+      'Existing servers will continue to work, but new servers will require a different SSH key pair. The private key will also be deleted from the cluster. Download it first if you still need it.',
     outlived: true,
     results: [{ label: 'Private key', output: 'ssh_private_key', file: 'key' }],
   },
@@ -173,7 +173,7 @@ const resources: Resource[] = [
     kind: 'vm',
     name: 'VM Instance',
     module: 'hcloud_server_resource',
-    nameHint: 'Also the server’s own host name.',
+    nameHint: 'A unique hostname for the virtual server.',
     fields: [
       {
         type: 'choice',
@@ -182,24 +182,24 @@ const resources: Resource[] = [
         choices: SIZES,
         cards: true,
         editable: true,
-        hint: 'You can make it bigger later, not smaller.',
+        hint: 'You can scale up your virtual machine later, but not scale down.',
         problem: growsOnly,
       },
       { type: 'choice', key: 'location', label: 'Location', choices: LOCATIONS, cards: true },
-      { type: 'choice', key: 'system', label: 'System', choices: SYSTEMS, cards: true },
-      { ...network, hint: 'It needs at least one subnet in Europe before a server can join it.' },
+      { type: 'choice', key: 'system', label: 'Operating System', choices: SYSTEMS, cards: true },
+      { ...network, hint: 'The virtual machine will be created on a subnet.' },
       {
         type: 'ref',
         key: 'sshKey',
-        label: 'SSH key',
+        label: 'SSH keys',
         resource: 'ssh-key',
-        hint: 'Whoever has this key can sign in to the server.',
+        hint: 'Safeguard your SSH Keys. Root password login is disabled.',
         take: [
           {
             key: 'name',
-            label: 'Its name in Hetzner',
+            label: 'SSH Key Name in Hetzner',
             answer: 'name',
-            placeholder: 'my-key',
+            placeholder: 'my-key-name',
             problem: filled,
           },
         ],
@@ -207,13 +207,18 @@ const resources: Resource[] = [
       {
         type: 'choice',
         key: 'job',
-        label: 'What is it for?',
+        label: 'Server Type',
         choices: [
-          { value: 'server', label: 'A normal server', detail: 'Runs whatever you put on it.' },
+          {
+            value: 'server',
+            label: 'Standard Server',
+            detail: 'A virtual server for running applications, services, and workload.',
+          },
           {
             value: 'gateway',
-            label: 'An internet gateway',
-            detail: 'Lets your private servers reach the internet through it.',
+            label: 'Internet Gateway Server',
+            detail:
+              'A virtual server that routes internet traffic for resources within your private network.',
           },
         ],
         cards: true,
@@ -221,18 +226,18 @@ const resources: Resource[] = [
       {
         type: 'switch',
         key: 'open',
-        label: 'Give it a public IP',
+        label: 'Assign a public IP',
         when: form => form.job !== 'gateway',
-        hint: 'Otherwise only your private network can reach it.',
+        hint: 'Otherwise, the server will only be accessible from your private network.',
         warning:
-          'It gets no firewall, so anyone on the internet can try to reach every program on it. Set up a firewall on the server before you use it.',
+          'Assigning a public IP address without firewall protection exposes all listening services to the internet. Order a firewall to help prevent unauthorized access.',
       },
       {
         type: 'switch',
         key: 'internet',
-        label: 'Let it download from the internet',
+        label: 'Enable NAT through an Internet gateway.',
         when: form => !isOpen(form),
-        hint: 'For updates and installs. It goes through your internet gateway, so you need that server and a route to it first.',
+        hint: 'Enable NAT through an Internet gateway to allow servers with private IP addresses to access the Internet.',
       },
       {
         type: 'text',
@@ -240,7 +245,7 @@ const resources: Resource[] = [
         label: 'Private IP',
         optional: true,
         placeholder: '10.0.0.5',
-        hint: 'Leave empty and Hetzner picks a free one.',
+        hint: 'If private IP is left blank, Hetzner assigns one automatically at no additional cost.',
         problem: (value, form) => addressInside(value, form.network?.range),
       },
     ],
@@ -270,12 +275,14 @@ const resources: Resource[] = [
       };
     },
     beforeApproving: form => [
-      'This is a real server at Hetzner. It costs money until it is deleted, even while switched off.',
+      'Hetzner charges for this server even when it’s powered off. Delete it when you no longer need it to avoid further charges.',
       ...(isOpen(form)
-        ? ['It will be open to the internet, with no firewall in front of it.']
+        ? [
+            'This server will be exposed to the internet without firewall protection. Order a firewall to help prevent unauthorized access.',
+          ]
         : []),
     ],
-    beforeDeleting: 'The server and everything on it is deleted.',
+    beforeDeleting: 'This server and all data stored on it will be permanently deleted.',
     results: [
       { label: 'Public IP', output: 'server_public_ips' },
       { label: 'Private IP', output: 'server_private_ips' },
@@ -286,18 +293,18 @@ const resources: Resource[] = [
     kind: 'kubernetes',
     name: 'Kubernetes cluster',
     module: 'hcloud_evok8s_aio',
-    what: 'An EvoK8s cluster on one server, for trying things out and small applications.',
+    what: 'A standalone EvoK8s cluster for rapid prototyping and testing cloud-native applications.',
     fields: [
       {
         type: 'ref',
         key: 'image',
         label: 'Cluster image',
         resource: 'image',
-        hint: 'What the cluster starts from. Order a Cluster Image first if you have none.',
+        hint: 'Select the image used to initialize your cluster. Order a Cluster Image first if none is available.',
         take: [
           {
             key: 'id',
-            label: 'Its number',
+            label: 'Machine Image ID',
             output: 'talos_ami_id',
             placeholder: '351013422',
             problem: wholeNumber,
@@ -312,7 +319,7 @@ const resources: Resource[] = [
         start: 'cx33',
         cards: true,
         editable: true,
-        hint: 'Kubernetes itself uses about 2 GB of the memory.',
+        hint: 'Kubernetes requires approximately 2 GB of memory.',
         problem: growsOnly,
       },
       { type: 'choice', key: 'location', label: 'Location', choices: LOCATIONS, cards: true },
@@ -342,10 +349,10 @@ const resources: Resource[] = [
       },
     }),
     beforeApproving: () => [
-      'This is a real server at Hetzner. It costs money until it is deleted, even while switched off.',
-      'The cluster gets a public IP and no firewall. Signing in needs the file this order hands you.',
+      'Hetzner charges for this server even when it’s powered off. Delete it when you no longer need it to avoid further charges.',
+      'This cluster will be exposed to the Internet without firewall protection. Order a firewall to help prevent unauthorized access.',
     ],
-    beforeDeleting: 'The cluster, every application on it and their data are deleted.',
+    beforeDeleting: 'This cluster and all data stored on it will be permanently deleted.',
     results: [{ label: 'Sign-in file (kubeconfig)', output: 'kubeconfigs', file: 'yaml' }],
   },
   {
@@ -356,7 +363,7 @@ const resources: Resource[] = [
     fields: [
       {
         ...rulesField,
-        hint: 'Everything not listed here is blocked. For now, put it on your servers in Hetzner’s own console: the server form cannot do that yet.',
+        hint: 'All traffic not explicitly allowed by the firewall rules is blocked. For now, assign the firewall to your servers through the Hetzner Console.',
       },
     ],
     values: form => ({
@@ -371,8 +378,12 @@ const resources: Resource[] = [
         },
       },
     }),
-    beforeApproving: form => ['Hetzner does not charge for firewalls.', ...riskyRules(form.rules)],
-    beforeDeleting: 'Servers using this firewall are open to everyone from then on.',
+    beforeApproving: form => [
+      'Hetzner provides firewalls at no additional cost.',
+      ...riskyRules(form.rules),
+    ],
+    beforeDeleting:
+      'Deleting this firewall will remove its protection from all associated servers, potentially exposing them to unrestricted access.',
     results: [{ label: 'Number', output: 'security_group_ids' }],
   },
   {
@@ -415,9 +426,11 @@ const resources: Resource[] = [
         min: 10,
         max: 10240,
         editable: true,
-        hint: 'You can make it bigger later, not smaller.',
+        hint: 'You can increase the volume size later.',
         problem: (value, _form, { before }) =>
-          before && Number(value) < Number(before.size) ? 'A disk can only be made bigger.' : null,
+          before && Number(value) < Number(before.size)
+            ? 'You can only increase the volume size, not shrink it.'
+            : null,
       },
     ],
     values: form => ({
@@ -430,23 +443,25 @@ const resources: Resource[] = [
         },
       },
     }),
-    beforeApproving: () => ['Hetzner charges for a disk by its size, until it is deleted.'],
-    beforeDeleting: 'The disk and everything on it is deleted.',
+    beforeApproving: () => [
+      'Hetzner charges for disk storage based on its size until the disk is deleted.',
+    ],
+    beforeDeleting: 'This volume and all data stored on it will be permanently deleted.',
   },
   {
     id: 'route',
     kind: 'routes',
     name: 'Route',
     module: 'hcloud_network_route',
-    what: 'Sends traffic from your private servers through your internet gateway.',
+    what: 'Routes direct traffic from your private servers through your Internet gateway.',
     fields: [
       network,
       {
         type: 'text',
         key: 'gateway',
-        label: 'Private IP of the gateway',
+        label: 'Private IP of the gateway server',
         placeholder: '10.0.0.2',
-        hint: 'Of the server you ordered as an internet gateway. It is shown on that order.',
+        hint: 'Enter the private IP address of the server you chose as your Internet gateway.',
         problem: (value, form) => addressInside(value, form.network?.range),
       },
       {
@@ -454,7 +469,7 @@ const resources: Resource[] = [
         key: 'destination',
         label: 'Which traffic',
         start: EVERYONE,
-        hint: 'Leave it at 0.0.0.0/0 for everything that goes to the internet.',
+        hint: 'Set the destination to 0.0.0.0/0 to route all Internet-bound traffic through the gateway.',
         problem: anyRange,
       },
     ],
@@ -463,8 +478,9 @@ const resources: Resource[] = [
       destination_net_cidr: form.destination.trim(),
       nat_host_ip: form.gateway.trim(),
     }),
-    beforeApproving: () => ['Hetzner does not charge for routes.'],
-    beforeDeleting: 'Private servers that use this route can no longer reach the internet.',
+    beforeApproving: () => ['Hetzner provides routes at no additional cost.'],
+    beforeDeleting:
+      'Private servers that depend on this route will lose internet access if you delete it.',
   },
   {
     id: 'image',
@@ -479,7 +495,7 @@ const resources: Resource[] = [
         label: 'Where to build it',
         choices: LOCATIONS,
         cards: true,
-        hint: 'The finished image works in every location.',
+        hint: 'The provisioned cluster image is available in all locations.',
       },
     ],
     values: form => ({
@@ -488,9 +504,10 @@ const resources: Resource[] = [
       zone_location: form.location,
     }),
     beforeApproving: () => [
-      'Building it takes about 10 minutes, on a small server at Hetzner. That server stays, switched off, and costs money until this order is deleted.',
+      'Building a cluster image takes approximately 5 minutes on a small Hetzner server. The server remains powered off after the build and continues to incur charges until you delete the order.',
     ],
-    beforeDeleting: 'You cannot make new clusters from it. Clusters you have keep running.',
+    beforeDeleting:
+      'Deleting this cluster image order prevents you from creating new clusters from the image. Existing clusters will continue to run.',
     outlived: true,
     results: [{ label: 'Number', output: 'talos_ami_id' }],
   },
@@ -509,10 +526,10 @@ export const hetzner: Provider = {
       {
         title: 'Open your project',
         link: { label: 'Open Hetzner', url: 'https://console.hetzner.cloud/projects' },
-        lines: ['Click the project EvoCloud should make things in, or make a new one for it.'],
+        lines: ['Select the project where EvoCloud will provision resources, or create a new one.'],
       },
       {
-        title: 'Make the token',
+        title: 'Generate an API Token',
         lines: [
           'Click **Security** in the menu on the left, then **API tokens** at the top.',
           'Click **Generate API token**.',
@@ -522,8 +539,8 @@ export const hetzner: Provider = {
         ],
       },
       {
-        title: 'Copy it into the form below',
-        lines: ['Copy the token right away. Hetzner shows it only this once.'],
+        title: 'Paste the generated API token into the field below.',
+        lines: ['Copy and securely store your API token. Hetzner displays it only once.'],
       },
     ],
     fields: [
@@ -535,7 +552,7 @@ export const hetzner: Provider = {
         problem: value =>
           /^[A-Za-z0-9]{64}$/.test(value.trim())
             ? null
-            : 'A Hetzner token is 64 letters and numbers. Check that you copied all of it.',
+            : 'A Hetzner API token contains 64 alphanumeric characters. Make sure you copied the entire token.',
       },
     ],
     check: async values => {
@@ -548,7 +565,7 @@ export const hetzner: Provider = {
         );
       }
       if (!read.ok) {
-        throw new Error(`Hetzner answered with error ${read.status}.`);
+        throw new Error(`The Hetzner API returned an error: ${read.status}.`);
       }
       // A token made as read-only passes the above. Asking for a key with
       // nothing in it tells them apart, and makes nothing: Hetzner turns it down
@@ -561,7 +578,7 @@ export const hetzner: Provider = {
       const code = (await write.json().catch(() => null))?.error?.code;
       if (code === 'token_readonly') {
         throw new KeyRefused(
-          'This token can only read. Make a new one and choose Read & Write.',
+          'This API token is read-only. Generate a new token with Read & Write permissions.',
           2
         );
       }

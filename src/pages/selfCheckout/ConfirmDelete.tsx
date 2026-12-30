@@ -76,10 +76,10 @@ export function ConfirmDelete({
           disabled={!isHarmless && typed.trim() !== title}
           onClick={go}
         >
-          {busy ? 'Deleting' : isHarmless ? 'Cancel the order' : 'Delete it'}
+          {busy ? 'Deleting' : isHarmless ? 'Cancel the order' : 'Delete'}
         </MainButton>
         <SideButton C={C} onClick={() => setAsking(false)}>
-          Keep it
+          Cancel
         </SideButton>
       </div>
     </div>

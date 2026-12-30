@@ -153,10 +153,10 @@ describe('the state', () => {
   const plan = 'plan-main-1';
 
   it('follows an order from start to finish', () => {
-    expect(server().label).toBe('Being prepared');
+    expect(server().label).toBe('Work in progress');
     expect(server({ plan: { pending: plan } })).toMatchObject({ state: 'approval', plan });
     const approved = { approvePlan: plan };
-    expect(server({ plan: { pending: plan } }, approved).label).toBe('Being made');
+    expect(server({ plan: { pending: plan } }, approved).label).toBe('Provisioning');
     const done = server({ plan: { lastApplied: plan }, conditions: ready('True') }, approved);
     expect(done).toMatchObject({ state: 'ready', exists: true, untouched: false });
   });
@@ -203,7 +203,7 @@ describe('what a change answered', () => {
 
   it('counts at once, before the list knows of it', () => {
     expect(stateIn([at('9')], [])).toEqual(['Needs approval']);
-    expect(stateIn([at('9')], [at('10', { approvePlan: plan })])).toEqual(['Being made']);
+    expect(stateIn([at('9')], [at('10', { approvePlan: plan })])).toEqual(['Provisioning']);
   });
 
   it('gives way to whatever happened since', () => {
@@ -325,7 +325,7 @@ describe('failing', () => {
   it('starts counting afresh as soon as it was retried', () => {
     const status = { reconciliationFailures: 3, observedGeneration: 1, ...lock };
     const order = server({ ...status, conditions: ready('False') }, {}, { generation: 2 });
-    expect(order).toMatchObject({ state: 'working', label: 'Being prepared', failures: 0 });
+    expect(order).toMatchObject({ state: 'working', label: 'Work in progress', failures: 0 });
     expect(order.lock).toBe(null);
   });
 

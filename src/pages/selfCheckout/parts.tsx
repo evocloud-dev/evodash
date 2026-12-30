@@ -130,7 +130,9 @@ export function MissingOrder({
       It is not on this cluster. It may have been deleted. You can close this panel.
     </Note>
   ) : (
-    <Loading C={C}>Looking for it. If you just ordered it, it shows here in a moment.</Loading>
+    <Loading C={C}>
+      Looking for your order. If you just placed it, it should appear here shortly.
+    </Loading>
   );
 }
 

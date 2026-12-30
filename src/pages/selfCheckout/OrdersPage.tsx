@@ -155,7 +155,7 @@ export function OrdersPage({
       actions={
         orders.length > 0 && (
           <SideButton C={C} onClick={showOrders}>
-            See your orders ({orders.length})
+            View Your Orders ({orders.length})
           </SideButton>
         )
       }
