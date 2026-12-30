@@ -15,7 +15,11 @@
  */
 
 import './themes';
-import { registerRoute, registerSidebarEntry } from '@kinvolk/headlamp-plugin/lib';
+import {
+  registerRoute,
+  registerSidebarEntry,
+  registerSidebarEntryFilter,
+} from '@kinvolk/headlamp-plugin/lib';
 import React from 'react';
 import { EVOCLOUD_ICON_MONO } from './icons/evocloud';
 import AiPlugins from './pages/AiPlugins';
@@ -29,7 +33,7 @@ import Costs from './pages/Costs';
 import CrdSchemaDetail from './pages/CrdSchemaDetail';
 import CrdSchemas from './pages/CrdSchemas';
 import { CRD_SCHEMA_ROUTE, CRD_SCHEMAS_ROUTE } from './pages/crdSchemas/routes';
-import Databases from './pages/Databases';
+// import Databases from './pages/Databases';
 import Infrastructure from './pages/Infrastructure';
 import Marketplace from './pages/Marketplace';
 import Middleware from './pages/Middleware';
@@ -38,6 +42,7 @@ import PaasServices from './pages/PaasServices';
 import { GROUPS as CHECKOUT_GROUPS, INFRASTRUCTURE } from './pages/selfCheckout/products';
 import VelaAddons from './pages/VelaAddons';
 import VelaApplications from './pages/VelaApplications';
+import { toTop } from './ui/menuTop';
 // import { EvoCloudAppLogo } from './ui/AppLogo';
 
 // Navbar wordmark — DISABLED, and it should stay that way unless the logo is
@@ -65,6 +70,9 @@ registerSidebarEntry({
   icon: EVOCLOUD_ICON_MONO,
   url: '/evocloud/overview',
 });
+
+// ...which comes first in the menu, above Headlamp's own entries
+toTop('evocloud').forEach(filter => registerSidebarEntryFilter(filter as any));
 
 // 2. Child Item: Overview
 registerSidebarEntry({
@@ -125,21 +133,25 @@ registerRoute({
   component: () => <AppEndpoints />,
 });
 
-// 5. Child Item: Databases — every operator's databases in one list
-registerSidebarEntry({
-  parent: 'evocloud',
-  name: 'evocloud-databases',
-  label: 'Databases',
-  url: '/evocloud/databases',
-});
-
-registerRoute({
-  path: '/evocloud/databases',
-  sidebar: 'evocloud-databases',
-  name: 'evocloud-databases',
-  exact: true,
-  component: () => <Databases />,
-});
+// 5. Child Item: Databases — every operator's databases in one list. HIDDEN
+//
+// Self-Checkout lists the databases ordered there, and shares this page's code.
+// To bring the page back, uncomment this and its import.
+//
+// registerSidebarEntry({
+//   parent: 'evocloud',
+//   name: 'evocloud-databases',
+//   label: 'Databases',
+//   url: '/evocloud/databases',
+// });
+//
+// registerRoute({
+//   path: '/evocloud/databases',
+//   sidebar: 'evocloud-databases',
+//   name: 'evocloud-databases',
+//   exact: true,
+//   component: () => <Databases />,
+// });
 
 // 6. Child Item: Costs — what each namespace costs, as OpenCost works it out
 registerSidebarEntry({
