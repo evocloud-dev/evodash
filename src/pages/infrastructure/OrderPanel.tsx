@@ -27,8 +27,8 @@ export const isMoving = ({ state }: Order) => state === 'working' || state === '
 const NEXT: Record<Order['state'], string> = {
   approval: 'Administrator approval is required before provisioning can begin.',
   working: 'Provisioning is in progress. This may take a few minutes. The page will refresh automatically.',
-  ready: 'Ready. Your resource is available for use.',
-  failed: 'Failed. The resource could not be created or updated.',
+  ready: 'Your resource is available for use.',
+  failed: 'The resource could not be created or updated.',
   removing: 'Deleting… Your resource is being removed.',
 };
 

@@ -129,7 +129,7 @@ export function CloudCards({
               <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
                 <span style={{ fontSize: '14.5px', fontWeight: 600 }}>{provider.name}</span>
                 <span style={{ fontSize: '12px', color: C.textMuted, overflowWrap: 'anywhere' }}>
-                  {connection?.account ?? (count ? `${count} ordered` : 'No orders yet.')}
+                  {connection?.account ?? (count ? `${count} resource(s) ordered` : 'No orders yet.')}
                 </span>
               </span>
             </button>
