@@ -333,7 +333,7 @@ export const aws: Provider = {
       {
         key: 'AWS_REGION',
         label: 'Region',
-        hint: 'Where everything you order on AWS is made. Changing it later loses track of what is there.',
+        hint: 'Select the AWS Region where you want to deploy your cloud resources.',
         choices: REGIONS,
         problem: value => (value ? null : 'Pick one.'),
       },

@@ -122,7 +122,7 @@ describe('the state', () => {
     expect(server().label).toBe('Being prepared');
     expect(server({ plan: { pending: plan } })).toMatchObject({ state: 'approval', plan });
     const approved = { approvePlan: plan };
-    expect(server({ plan: { pending: plan } }, approved).label).toBe('Being made');
+    expect(server({ plan: { pending: plan } }, approved).label).toBe('Provisioning');
     const done = server({ plan: { lastApplied: plan }, conditions: ready('True') }, approved);
     expect(done).toMatchObject({ state: 'ready', exists: true, untouched: false });
   });

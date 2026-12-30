@@ -252,7 +252,7 @@ describe('AI Gateway', () => {
 
   it('wants the key of an outside provider', async () => {
     expect(await problems(AI_GATEWAY, gateway({ openai: true }))).toEqual({
-      openaiKey: 'This is needed.',
+      openaiKey: 'This field is required.',
     });
   });
 

@@ -69,7 +69,7 @@ function problemOf(field: Field, form: Form, context: Context): string | null {
     }
   }
   if (field.type === 'text' && !String(value ?? '').trim()) {
-    return field.optional ? null : 'This is needed.';
+    return field.optional ? null : 'This field is required.';
   }
   return field.problem?.(value, form, context) ?? null;
 }

@@ -50,7 +50,7 @@ function stateOf(C: EvoCloudPalette, { connection, source }: Cloud) {
     return { label: 'Checking', tone: readyTone(C, 'unknown'), busy: true };
   }
   if (connection.state === 'missing') {
-    return { label: 'Not connected', tone: readyTone(C, 'unknown') };
+    return { label: 'Disconnected', tone: readyTone(C, 'unknown') };
   }
   if (!source || source.problem) {
     return { label: 'Needs attention', tone: readyTone(C, 'failed') };
@@ -129,7 +129,7 @@ export function CloudCards({
               <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
                 <span style={{ fontSize: '14.5px', fontWeight: 600 }}>{provider.name}</span>
                 <span style={{ fontSize: '12px', color: C.textMuted, overflowWrap: 'anywhere' }}>
-                  {connection?.account ?? (count ? `${count} ordered` : 'Nothing ordered yet')}
+                  {connection?.account ?? (count ? `${count} ordered` : 'No orders yet.')}
                 </span>
               </span>
             </button>
