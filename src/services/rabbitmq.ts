@@ -64,7 +64,6 @@ export const rabbitmq: Service = {
         { value: '1', label: 'One', detail: 'To try things out.' },
         { value: '3', label: 'Three', detail: 'Keeps going if one fails.' },
       ],
-      cards: true,
       editable: true,
       hint: form =>
         form.copies === '3'

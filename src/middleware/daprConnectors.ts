@@ -212,7 +212,6 @@ export const DAPR_CONNECTORS: Middleware = {
           type: 'choice',
           key: 'use',
           label: 'Use it to',
-          cards: true,
           editable: true,
           choices: Object.entries(USES).map(([value, { label, detail }]) => ({
             value,

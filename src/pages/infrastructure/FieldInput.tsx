@@ -6,7 +6,7 @@ import { Order, takeFrom } from '../../k8s/orders';
 import { EvoCloudPalette } from '../../palette';
 import { ICON_BUTTON, isForbidden, Loading } from '../../ui/chrome';
 import { Note, SideButton } from '../selfCheckout/parts';
-import { ChoiceCards, Input, Labelled, Select, smallText } from './inputs';
+import { FamilyCards, Input, Labelled, Select, smallText } from './inputs';
 import { LookupInput } from './LookupInput';
 
 /** What a question answered with something else on the same cloud needs. */
@@ -27,6 +27,9 @@ interface Props {
   onLeave: () => void;
   picking?: Picking;
 }
+
+/** About how many letters fit in a dropdown. */
+const LINE = 60;
 
 export function FieldInput(props: Props) {
   const { C, field, form, problem, onChange, onLeave } = props;
@@ -56,23 +59,36 @@ export function FieldInput(props: Props) {
           )}
         </div>
       );
-    case 'choice':
-      return (
-        <Labelled {...label} group={field.cards}>
-          {field.cards ? (
-            <ChoiceCards C={C} id={id} value={value} choices={field.choices} onChange={onChange} />
-          ) : (
-            <Select
+    case 'choice': {
+      if (field.families) {
+        return (
+          <Labelled {...label} group>
+            <FamilyCards
               C={C}
               id={id}
               value={value}
-              bad={!!problem}
-              choices={field.choices}
+              families={field.families}
               onChange={onChange}
             />
-          )}
+          </Labelled>
+        );
+      }
+      // Explanations too long for a line of the dropdown go under it, for the one picked.
+      const fits = field.choices.every(c => c.label.length + (c.detail?.length ?? 0) <= LINE);
+      const detail = !fits && field.choices.find(c => c.value === value)?.detail;
+      return (
+        <Labelled {...label} hint={[detail, hint].filter(Boolean).join(' ')}>
+          <Select
+            C={C}
+            id={id}
+            value={value}
+            bad={!!problem}
+            choices={fits ? field.choices : field.choices.map(c => ({ ...c, detail: undefined }))}
+            onChange={onChange}
+          />
         </Labelled>
       );
+    }
     case 'ref':
       return (
         <Labelled {...label}>

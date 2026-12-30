@@ -1,5 +1,5 @@
 /** Hetzner Cloud: hcloud-provider-modules in the modules repository. */
-import { HETZNER } from './logos';
+import { HETZNER, ROCKY, UBUNTU } from './logos';
 import { parseRange, privateRangeProblem, writeRange } from './ranges';
 import {
   addressInside,
@@ -12,7 +12,7 @@ import {
   subnetNumber,
   wholeNumber,
 } from './shared';
-import { Choice, Form, KeyRefused, Provider, RefField, Resource, Rule } from './types';
+import { Choice, Family, Form, KeyRefused, Provider, RefField, Resource, Rule } from './types';
 
 const API = 'https://api.hetzner.cloud/v1';
 
@@ -30,11 +30,24 @@ const SIZES: Choice[] = [
   { value: 'cx53', label: 'Extra large', detail: '16 CPUs, 32 GB memory, 320 GB disk' },
 ];
 
-const SYSTEMS: Choice[] = [
-  { value: 'ubuntu-26.04', label: 'Ubuntu 26.04' },
-  { value: 'ubuntu-24.04', label: 'Ubuntu 24.04' },
-  { value: 'rocky-10', label: 'Rocky Linux 10' },
-  { value: 'rocky-8', label: 'Rocky Linux 8' },
+/** Newest first: a card starts at its first version. */
+const SYSTEMS: Family[] = [
+  {
+    name: 'Ubuntu',
+    logo: UBUNTU,
+    choices: [
+      { value: 'ubuntu-26.04', label: 'Ubuntu 26.04' },
+      { value: 'ubuntu-24.04', label: 'Ubuntu 24.04' },
+    ],
+  },
+  {
+    name: 'Rocky Linux',
+    logo: ROCKY,
+    choices: [
+      { value: 'rocky-10', label: 'Rocky Linux 10' },
+      { value: 'rocky-8', label: 'Rocky Linux 8' },
+    ],
+  },
 ];
 
 /** What the module's own guide builds, so image and cluster are of one version. */
@@ -81,6 +94,14 @@ const routerOf = (form: Form) => {
 };
 
 const isOpen = (form: Form) => form.job === 'gateway' || !!form.open;
+
+const isViaGateway = (form: Form) => !isOpen(form) && !!form.internet;
+
+/**
+ * The module sets up a gateway, and what goes through one, with programs only Rocky
+ * Linux has: iptables-services, dnf and NetworkManager.
+ */
+const needsRocky = (form: Form) => form.job === 'gateway' || isViaGateway(form);
 
 const resources: Resource[] = [
   {
@@ -134,7 +155,6 @@ const resources: Resource[] = [
         label: 'Size',
         choices: SUBNET_SIZES,
         start: '24',
-        cards: true,
       },
       subnetNumber(1),
       {
@@ -147,7 +167,6 @@ const resources: Resource[] = [
           { value: 'us-west', label: 'United States, west', detail: 'Hillsboro' },
           { value: 'ap-southeast', label: 'Asia', detail: 'Singapore' },
         ],
-        cards: true,
         hint: 'Only servers there can join it. The servers you can order here are in Europe.',
       },
     ],
@@ -180,13 +199,26 @@ const resources: Resource[] = [
         key: 'size',
         label: 'Size',
         choices: SIZES,
-        cards: true,
         editable: true,
         hint: 'You can scale up your virtual machine later, but not scale down.',
         problem: growsOnly,
       },
-      { type: 'choice', key: 'location', label: 'Location', choices: LOCATIONS, cards: true },
-      { type: 'choice', key: 'system', label: 'Operating System', choices: SYSTEMS, cards: true },
+      { type: 'choice', key: 'location', label: 'Location', choices: LOCATIONS },
+      {
+        type: 'choice',
+        key: 'system',
+        label: 'Operating System',
+        choices: SYSTEMS.flatMap(s => s.choices),
+        families: SYSTEMS,
+        hint: form =>
+          needsRocky(form)
+            ? 'Internet gateways, and servers that use one, need Rocky Linux.'
+            : null,
+        problem: (value, form) =>
+          needsRocky(form) && !value.startsWith('rocky-')
+            ? 'Pick Rocky Linux. Internet gateways, and servers that use one, do not work on Ubuntu.'
+            : null,
+      },
       { ...network, hint: 'The virtual machine will be created on a subnet.' },
       {
         type: 'ref',
@@ -221,7 +253,6 @@ const resources: Resource[] = [
               'A virtual server that routes internet traffic for resources within your private network.',
           },
         ],
-        cards: true,
       },
       {
         type: 'switch',
@@ -251,7 +282,7 @@ const resources: Resource[] = [
     ],
     values: form => {
       const gateway = form.job === 'gateway';
-      const viaGateway = !isOpen(form) && !!form.internet;
+      const viaGateway = isViaGateway(form);
       return {
         hcloud_servers: {
           [form.name]: {
@@ -317,12 +348,11 @@ const resources: Resource[] = [
         label: 'Size',
         choices: SIZES,
         start: 'cx33',
-        cards: true,
         editable: true,
         hint: 'Kubernetes requires approximately 2 GB of memory.',
         problem: growsOnly,
       },
-      { type: 'choice', key: 'location', label: 'Location', choices: LOCATIONS, cards: true },
+      { type: 'choice', key: 'location', label: 'Location', choices: LOCATIONS },
       {
         type: 'text',
         key: 'version',
@@ -494,7 +524,6 @@ const resources: Resource[] = [
         key: 'location',
         label: 'Where to build it',
         choices: LOCATIONS,
-        cards: true,
         hint: 'The provisioned cluster image is available in all locations.',
       },
     ],

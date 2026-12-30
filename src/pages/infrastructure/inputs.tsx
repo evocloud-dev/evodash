@@ -1,7 +1,8 @@
 /** The controls the forms of this page are made of. */
 import React from 'react';
-import { Choice } from '../../clouds/types';
+import { Choice, Family } from '../../clouds/types';
 import { EvoCloudPalette } from '../../palette';
+import { LogoTile } from './LogoTile';
 
 export const controlStyle = (C: EvoCloudPalette, bad = false): React.CSSProperties => ({
   width: '100%',
@@ -150,56 +151,78 @@ export function Select({
   );
 }
 
-/** A few choices side by side, each with a word of explanation. */
-export function ChoiceCards({
+/** Cards with a logo, and in each one a dropdown with its versions. */
+export function FamilyCards({
   C,
   id,
   value,
-  choices,
+  families,
   onChange,
 }: {
   C: EvoCloudPalette;
   id: string;
   value: string;
-  choices: Choice[];
+  families: Family[];
   onChange: (value: string) => void;
 }) {
+  // What each card was last on, for coming back to it.
+  const [last, setLast] = React.useState<Record<string, string>>({});
   return (
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-        gap: '8px',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))',
+        gap: '10px',
       }}
     >
-      {choices.map(c => {
-        const on = c.value === value;
+      {families.map(({ name, logo, choices }) => {
+        const on = choices.some(c => c.value === value);
+        const version = on ? value : last[name] ?? choices[0].value;
+        const pick = (picked: string) => {
+          setLast({ ...last, [name]: picked });
+          onChange(picked);
+        };
         return (
-          <label
-            key={c.value}
+          <div
+            key={name}
             style={{
-              display: 'flex',
-              gap: '9px',
-              padding: '10px 12px',
               background: on ? C.goldSoft : C.control,
               border: `1px solid ${on ? C.goldBorder : C.border}`,
-              borderRadius: '8px',
-              cursor: 'pointer',
+              borderRadius: '10px',
             }}
           >
-            <input
-              type="radio"
-              id={on ? id : undefined}
-              name={id}
-              checked={on}
-              onChange={() => onChange(c.value)}
-              style={{ margin: '2px 0 0', accentColor: C.goldFill }}
-            />
-            <span style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-              <span style={{ fontSize: '13px', fontWeight: 600 }}>{c.label}</span>
-              {c.detail && <span style={smallText(C)}>{c.detail}</span>}
-            </span>
-          </label>
+            <label
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                padding: '11px 12px',
+                fontSize: '13px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              <LogoTile logo={logo} size={28} />
+              <span style={{ flex: 1 }}>{name}</span>
+              <input
+                type="radio"
+                id={on ? id : undefined}
+                name={id}
+                checked={on}
+                onChange={() => pick(version)}
+                style={{ margin: 0, accentColor: C.goldFill }}
+              />
+            </label>
+            <div style={{ padding: '0 12px 12px' }}>
+              <Select
+                C={C}
+                label={`Version of ${name}`}
+                value={version}
+                choices={choices}
+                onChange={pick}
+              />
+            </div>
+          </div>
         );
       })}
     </div>

@@ -115,7 +115,6 @@ const resources: Resource[] = [
           },
           { value: 'public', label: 'Public things', detail: 'Websites and load balancers.' },
         ],
-        cards: true,
         hint: 'This only marks it. Order Routes to connect it to the internet.',
       },
       {
@@ -124,7 +123,6 @@ const resources: Resource[] = [
         label: 'Size of each',
         choices: SUBNET_SIZES,
         start: '24',
-        cards: true,
       },
       subnetNumber(ZONES),
     ],

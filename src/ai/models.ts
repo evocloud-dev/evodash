@@ -249,7 +249,6 @@ export const AI_MODELS: Middleware = {
           type: 'choice',
           key: 'model',
           label: 'Model',
-          cards: true,
           choices: [
             ...MODELS.map(({ id, name, what, memory }) => ({
               value: id,

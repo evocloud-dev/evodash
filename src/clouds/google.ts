@@ -98,7 +98,6 @@ const resources: Resource[] = [
             detail: 'For servers in several parts of the world that share a VPN.',
           },
         ],
-        cards: true,
       },
     ],
     values: form => ({ vpc_name: form.name, vpc_routing_mode: form.routing }),

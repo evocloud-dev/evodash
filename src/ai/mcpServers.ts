@@ -312,7 +312,6 @@ export const MCP_SERVERS: Middleware = {
           type: 'choice',
           key: 'tool',
           label: 'What the assistant can do with it',
-          cards: true,
           choices: [
             ...TOOLS.map(({ id, name, what }) => ({ value: id, label: name, detail: what })),
             { value: FOUND, label: 'Find more tools', detail: 'Search the list ToolHive keeps.' },
@@ -370,7 +369,6 @@ export const MCP_SERVERS: Middleware = {
             { value: 'stdio', label: 'Over its own input and output', detail: 'stdio' },
             { value: 'http', label: 'Over the network', detail: 'Streamable HTTP' },
           ],
-          cards: true,
           hint: 'Its own page says which. Most use the first.',
         },
         {

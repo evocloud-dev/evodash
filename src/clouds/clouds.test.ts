@@ -170,6 +170,18 @@ describe('a server', () => {
     expect(server({ internet: true, open: true })).not.toHaveProperty('vpc_gateway_ip');
   });
 
+  it('runs Rocky Linux where the internet gateway comes in', () => {
+    const system = (answers: Form) => problems('hetzner/server', answers).system;
+    for (const answers of [{ job: 'gateway' }, { internet: true }]) {
+      expect(system({ ...answers, system: 'ubuntu-26.04' })).toMatch(/Rocky/);
+      expect(system({ ...answers, system: 'rocky-10' })).toBeUndefined();
+      expect(system({ ...answers, system: 'rocky-8' })).toBeUndefined();
+    }
+    // With an address of its own it does not go through the gateway.
+    expect(system({ internet: true, open: true, system: 'ubuntu-26.04' })).toBeUndefined();
+    expect(system({ system: 'ubuntu-26.04' })).toBeUndefined();
+  });
+
   it('can be the way out for the others', () => {
     expect(server({ job: 'gateway' })).toMatchObject({
       server_role: 'cloudinit-gateway',

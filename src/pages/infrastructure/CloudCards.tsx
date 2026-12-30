@@ -6,45 +6,12 @@ import { readyTone } from '../../k8s/conditions';
 import { EvoCloudPalette } from '../../palette';
 import { Pill } from '../../ui/chrome';
 import { buttonLook, SideButton } from '../selfCheckout/parts';
+import { LogoTile } from './LogoTile';
 import { Cloud } from './useInfrastructure';
 
-/** The cloud's own logo. On white in both themes, as part of AWS's is nearly black. */
-export function CloudMark({
-  provider: { logo },
-  size = 34,
-}: {
-  provider: Provider;
-  size?: number;
-}) {
-  return (
-    <span
-      aria-hidden
-      style={{
-        flexShrink: 0,
-        width: size,
-        height: size,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        overflow: 'hidden',
-        background: '#FFFFFF',
-        borderRadius: '9px',
-        // The white tile would have no edge on a white card.
-        boxShadow: logo.fills ? undefined : 'inset 0 0 0 1px rgba(0, 0, 0, 0.14)',
-      }}
-    >
-      <svg
-        viewBox={logo.box}
-        width={logo.fills ? '100%' : '74%'}
-        height={logo.fills ? '100%' : '74%'}
-      >
-        {logo.paths.map(({ fill, d }) => (
-          <path key={d} fill={fill} d={d} />
-        ))}
-      </svg>
-    </span>
-  );
-}
+export const CloudMark = ({ provider, size }: { provider: Provider; size?: number }) => (
+  <LogoTile logo={provider.logo} size={size} />
+);
 
 function stateOf(C: EvoCloudPalette, { accounts, source }: Cloud) {
   if (!accounts) {

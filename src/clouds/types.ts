@@ -18,7 +18,7 @@ export type Form = Record<string, any>;
 export interface Choice {
   value: string;
   label: string;
-  /** A second line, for a choice shown as a card. */
+  /** A word of explanation. */
   detail?: string;
 }
 
@@ -68,8 +68,18 @@ export interface ChoiceField extends FieldBase {
   type: 'choice';
   choices: Choice[];
   start?: string;
-  /** Show them side by side: for up to about six that are always the same. */
-  cards?: boolean;
+  /**
+   * The same choices as cards with a logo, each with its versions in a dropdown.
+   * Only for operating systems: every other choice is a dropdown.
+   */
+  families?: Family[];
+}
+
+/** One product and its versions. */
+export interface Family {
+  name: string;
+  logo: Logo;
+  choices: Choice[];
 }
 
 export interface SwitchField extends FieldBase {
