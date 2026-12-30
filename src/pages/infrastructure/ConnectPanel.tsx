@@ -456,8 +456,8 @@ function Modules({ C, cloud }: { C: EvoCloudPalette; cloud: Cloud }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
       <Note C={C}>
-        One thing is missing: EvoCloud’s modules, which create things at {provider.name}. They come
-        from <Code>{REPOSITORY_URL}</Code>.
+        One component is missing — EvoCloud’s Terraform modules, which provision resources on {provider.name}. These modules are available
+        at <Code>{REPOSITORY_URL}</Code>.
       </Note>
       {error && (
         <Note C={C} bad>

@@ -215,16 +215,16 @@ const resources: Resource[] = [
         key: 'open',
         label: 'Assign a public IP',
         when: form => form.job !== 'gateway',
-        hint: 'Otherwise only your private network can reach it.',
+        hint: 'Otherwise, the server will only be accessible from your private network.',
         warning:
-          'It gets no firewall, so anyone on the internet can try to reach every program on it. Set up a firewall on the server before you use it.',
+          'Assigning a public IP address without firewall protection exposes all listening services to the internet. Order a firewall to help prevent unauthorized access.',
       },
       {
         type: 'switch',
         key: 'internet',
-        label: 'Assign a gateway to allow downloads from the internet.',
+        label: 'Enable NAT through an Internet gateway.',
         when: form => !isOpen(form),
-        hint: 'Internet access requires a gateway and a configured route.',
+        hint: 'Enable NAT through an Internet gateway to allow servers with private IP addresses to access the Internet.',
       },
       {
         type: 'text',
