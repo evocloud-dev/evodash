@@ -1,16 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  APPS,
-  CATALOG_DATE,
   CatalogApp,
   installCommands,
   installedOf,
+  listedApps,
   parseImage,
+  SHIPPED,
 } from './appCatalog';
 import { Workload } from './workloads';
 
 vi.mock('@kinvolk/headlamp-plugin/lib/ApiProxy', () => ({ request: vi.fn() }));
 
+const APPS = listedApps(SHIPPED.apps);
 const find = (id: string) => APPS.find(app => app.id === id) as CatalogApp;
 
 const running = (...images: string[]): Workload => ({
@@ -26,7 +27,8 @@ const running = (...images: string[]): Workload => ({
 describe('the shipped catalog', () => {
   it('has what the page shows for every app', () => {
     expect(APPS.length).toBeGreaterThan(80);
-    expect(CATALOG_DATE).toMatch(/^\d{4}-\d\d-\d\d$/);
+    expect(SHIPPED.updated).toMatch(/^\d{4}-\d\d-\d\d$/);
+    expect(SHIPPED.commit).toMatch(/^[0-9a-f]{40}$/);
     for (const app of APPS) {
       expect(app.name, app.id).toBeTruthy();
       expect(app.description, app.id).toBeTruthy();
@@ -45,10 +47,8 @@ describe('the shipped catalog', () => {
 
   it('carries logos that cannot run anything', () => {
     for (const app of APPS) {
-      if (app.logo) {
-        expect(app.logo, app.id).toMatch(/^<svg/);
-        expect(app.logo, app.id).not.toMatch(/<script/i);
-      }
+      expect(app.logo, `${app.id}: put one in scripts/logos`).toMatch(/^<svg/);
+      expect(app.logo, app.id).not.toMatch(/<script/i);
     }
   });
 });

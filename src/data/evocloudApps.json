@@ -1,12 +1,14 @@
 {
- "updated": "2026-12-23",
+ "commit": "608a38b6538405603560847fb198baf48a4b8d59",
+ "updated": "2026-12-30",
  "apps": [
   {
    "id": "affine",
    "path": "affine",
+   "tree": "acdb9f95d6a3b0f4da6c036b20df40e916fc46f8",
    "name": "AFFiNE",
    "description": "AFFiNE is an open-source, all-in-one collaborative workspace that integrates notes, docs, and whiteboards. It features end-to-end synchronization, local-first storage, full-text vector search capabilities via pgvector, authenticated Redis caching, and persistent native identity signing keys.",
-   "version": "0.27.4",
+   "version": "0.27.5",
    "website": "https://affine.pro/",
    "source": "https://github.com/toeverything/AFFiNE",
    "categories": [
@@ -44,7 +46,7 @@
     },
     {
      "name": "Bundled PostgreSQL",
-     "what": "Bundled standalone PostgreSQL with pgvector extension (pgvector/pgvector:0.8.6-pg16-bookworm), custom initialization scripts, and network isolation."
+     "what": "Bundled standalone PostgreSQL with pgvector extension (pgvector/pgvector:1.0.0-pg19-bookworm), custom initialization scripts, and network isolation."
     },
     {
      "name": "Bundled Redis",
@@ -79,9 +81,10 @@
   {
    "id": "answer",
    "path": "answer",
+   "tree": "ceef82941f9fa5b20ad73921d201587b71b4a18c",
    "name": "Apache Answer",
    "description": "Apache Answer is a free, open-source question-and-answer (Q&A) platform designed for software teams, developer communities, and organizations of all sizes. Built with Go and React, Answer provides community voting, reputation systems, rich markdown editing, content moderation, multilingual localization, and an extensible plugin architecture.",
-   "version": "2.0.3",
+   "version": "2.0.4",
    "website": "https://answer.apache.org/",
    "source": "https://github.com/apache/answer",
    "categories": [
@@ -90,7 +93,7 @@
    "parts": [
     {
      "name": "Apache Answer Core",
-     "what": "The primary web and API server container running docker.io/apache/answer:2.0.3 on container port 80, mounting persistent storage for file uploads, avatars, plugins, and SQLite databases."
+     "what": "The primary web and API server container running docker.io/apache/answer:2.0.4 on container port 80, mounting persistent storage for file uploads, avatars, plugins, and SQLite databases."
     },
     {
      "name": "Kubernetes Secret",
@@ -110,7 +113,7 @@
     },
     {
      "name": "PostgreSQL Subchart",
-     "what": "Optional dedicated PostgreSQL 18 StatefulSet (docker.io/library/postgres:18.6-trixie) with persistent volume storage (8Gi), headless service, and automated secret generation."
+     "what": "Optional dedicated PostgreSQL 18 StatefulSet (docker.io/library/postgres:18.7-trixie) with persistent volume storage (8Gi), headless service, and automated secret generation."
     },
     {
      "name": "MySQL Subchart",
@@ -143,6 +146,7 @@
   {
    "id": "apache-superset",
    "path": "apache-superset-timoni/apache-superset",
+   "tree": "ece4fce7d7caa107a39a03736e627d4a4d24fc4f",
    "name": "Apache Superset",
    "description": "Apache Superset is a Data Visualization and Data Exploration Platform.",
    "version": "5.0.0",
@@ -159,14 +163,15 @@
     "apache/superset",
     "oneacrefund/superset-websocket"
    ],
-   "logo": null
+   "logo": "<svg fill=\"#20A6C9\" role=\"img\" viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><title>Apache Superset</title><path d=\"M6.168 6.045C2.603 6.045 0 8.579 0 12.014c0 3.434 2.603 5.941 6.168 5.941 2.184 0 3.888-1.026 5.775-3.078 1.53 2.033 4.037 3.136 5.89 3.078 3.566 0 6.167-2.503 6.167-5.941 0-3.438-2.601-5.97-6.168-5.97-2.864 0-5.138 2.425-5.771 3.173-.76-.9-1.674-1.665-2.682-2.274-1.019-.588-2.084-.898-3.211-.898Zm2.875 1.303c1.156.595 1.952 1.42 2.639 2.304-.534.63-1.245 1.483-1.739 2.07-.56-.658-1.58-1.907-2.609-2.308ZM6.186 9.703c1.018.027 1.81.458 3.435 2.408-1.158 1.378-2.202 2.244-3.435 2.244-1.51 0-2.41-.99-2.41-2.31s.906-2.382 2.41-2.342zm11.535 0c1.51 0 2.408 1.026 2.408 2.342 0 1.315-.862 2.301-2.402 2.31-.571-.037-1.529-.026-3.442-2.314l.074-.09.002.002c1.122-1.328 2.097-2.25 3.36-2.25zm-3.762 2.738c.61.68 1.795 1.988 2.713 2.24l-1.684 2.016h-.002c-.753-.371-2.031-1.134-2.716-2.215l1.689-2.04z\"/></svg>"
   },
   {
    "id": "appwrite",
    "path": "appwrite",
+   "tree": "6f87d9eae6fb81b8e21d0fbc091327d893f8fad8",
    "name": "Appwrite",
    "description": "Appwrite is an open-source, self-hosted backend-as-a-service (BaaS) platform that provides web, mobile, and Flutter developers with ready-to-use APIs for authentication, databases, file storage, realtime WebSockets, messaging, and serverless functions.",
-   "version": "2.7.5",
+   "version": "2.8.2",
    "website": "https://appwrite.io/",
    "source": "https://github.com/appwrite/appwrite",
    "categories": [
@@ -175,11 +180,11 @@
    "parts": [
     {
      "name": "Appwrite API",
-     "what": "Primary HTTP API server running docker.io/appwrite/appwrite:2.7.5 (php -e app/http.php) on port 80, with init containers waiting for MariaDB and Redis before startup and /v1/health/version health probes."
+     "what": "Primary HTTP API server running docker.io/appwrite/appwrite:2.8.2 (php -e app/http.php) on port 80, with init containers waiting for MariaDB and Redis before startup and /v1/health/version health probes."
     },
     {
      "name": "Appwrite Console",
-     "what": "Web dashboard running docker.io/appwrite/new:1.2.181-self-hosted on container port 3000 exposed via ClusterIP service port 80."
+     "what": "Web dashboard running docker.io/appwrite/new:1.2.533-self-hosted on container port 3000 exposed via ClusterIP service port 80."
     },
     {
      "name": "Appwrite Realtime",
@@ -187,7 +192,7 @@
     },
     {
      "name": "Appwrite Workers",
-     "what": "15 dedicated background queue worker Deployments (jobs, screenshots, executions, notifications, webhooks, deletes, databases, builds, certificates, functions, mails, messaging, migrations, stats-resources, stats-usage)."
+     "what": "13 active background queue worker Deployments by default (jobs, screenshots, notifications, webhooks, deletes, databases, builds, certificates, functions, messaging, migrations, stats-resources, stats-usage; executions and mails disabled by default as removed in Appwrite 2.8.x)."
     },
     {
      "name": "Schedulers & Maintenance",
@@ -237,9 +242,10 @@
   {
    "id": "authentik",
    "path": "authentik",
+   "tree": "d3bda07c1fa3573e141124555e26546c3c3ab1e4",
    "name": "Authentik",
    "description": "authentik is an open-source Identity Provider (IdP) focused on flexibility and versatility. It supports OAuth2/OIDC, SAML, LDAP, RADIUS, SCIM, and forward-auth Proxy providers, with customizable authentication flows, blueprints, and managed outposts.",
-   "version": "2026.11.0",
+   "version": "2026.11.1",
    "website": "https://goauthentik.io/",
    "source": "https://github.com/goauthentik/authentik",
    "categories": [
@@ -248,11 +254,11 @@
    "parts": [
     {
      "name": "Authentik Server",
-     "what": "Deployment running ghcr.io/goauthentik/server:2026.11.0 with args: [\"server\"]. Serves the web UI, admin interface, SSO endpoints, and API on HTTP (9000), HTTPS (9443), and Prometheus metrics (9300)."
+     "what": "Deployment running ghcr.io/goauthentik/server:2026.11.1 with args: [\"server\"]. Serves the web UI, admin interface, SSO endpoints, and API on HTTP (9000), HTTPS (9443), and Prometheus metrics (9300)."
     },
     {
      "name": "Authentik Worker",
-     "what": "Deployment running ghcr.io/goauthentik/server:2026.11.0 with args: [\"worker\"]. Executes background tasks, blueprint reconciliation, and outpost management, with ak healthcheck probes and optional ConfigMap/Secret blueprint mounts."
+     "what": "Deployment running ghcr.io/goauthentik/server:2026.11.1 with args: [\"worker\"]. Executes background tasks, blueprint reconciliation, and outpost management, with ak healthcheck probes and optional ConfigMap/Secret blueprint mounts."
     },
     {
      "name": "Configuration Secret",
@@ -280,7 +286,7 @@
     },
     {
      "name": "GeoIP Sidecar",
-     "what": "Optional ghcr.io/maxmind/geoipupdate:v7.1.1 sidecar on server and worker pods sharing an emptyDir /geoip volume."
+     "what": "Optional ghcr.io/maxmind/geoipupdate:v8.0.0 sidecar on server and worker pods sharing an emptyDir /geoip volume."
     },
     {
      "name": "PostgreSQL",
@@ -303,6 +309,7 @@
   {
    "id": "automatisch",
    "path": "automatisch",
+   "tree": "a01794439bceffb3adcae5eb1f8626d2da18f4ea",
    "name": "Automatisch",
    "description": "Automatisch is a business automation tool that lets you connect different services like Twitter, Slack, and more to automate your business processes. It is designed to help streamline your workflows by integrating the different services you use without requiring any programming knowledge.",
    "version": "0.15.0",
@@ -322,7 +329,7 @@
     },
     {
      "name": "PostgreSQL Subchart",
-     "what": "Dedicated PostgreSQL 18 StatefulSet (docker.io/library/postgres:18.6-trixie) with persistent volume storage (8Gi), headless service, and automated secret generation."
+     "what": "Dedicated PostgreSQL 18 StatefulSet (docker.io/library/postgres:18.7-trixie) with persistent volume storage (8Gi), headless service, and automated secret generation."
     },
     {
      "name": "Redis Subchart",
@@ -355,9 +362,10 @@
   {
    "id": "baserow",
    "path": "baserow",
+   "tree": "4aa75e0cf6ef9ba16bdd19cdad47b3b31620edc4",
    "name": "Baserow",
    "description": "Baserow is an open-source online database tool and no-code data collaboration platform for teams. It allows users to organize data, build powerful applications, and automate business processes without technical experience—lowering the barriers to app creation so that anyone who can work with a spreadsheet can create a database without sacrificing control, privacy, and security.",
-   "version": "2.4.1",
+   "version": "3.0.2",
    "website": "https://baserow.io/",
    "source": "https://github.com/baserow/baserow",
    "categories": [
@@ -366,7 +374,7 @@
    "parts": [
     {
      "name": "Web Frontend",
-     "what": "Nuxt/Vue.js Single Page Application web interface running docker.io/baserow/web-frontend:2.4.1 on container port 3000."
+     "what": "Nuxt/Vue.js Single Page Application web interface running docker.io/baserow/web-frontend:3.0.2 on container port 3000."
     },
     {
      "name": "Backend WSGI",
@@ -386,7 +394,7 @@
     },
     {
      "name": "PostgreSQL Subchart",
-     "what": "Dedicated PostgreSQL 18 StatefulSet (docker.io/library/postgres:18.6) providing persistent relational storage (8Gi)."
+     "what": "Dedicated PostgreSQL 18 StatefulSet (docker.io/library/postgres:18.7) providing persistent relational storage (8Gi)."
     },
     {
      "name": "Redis Subchart",
@@ -425,9 +433,10 @@
   {
    "id": "bentopdf",
    "path": "bentopdf",
+   "tree": "31a50bf2a71d90ebd07ffa121affd3c7e03c63cf",
    "name": "BentoPDF",
    "description": "BentoPDF is an open-source, privacy-first web application providing a comprehensive suite of PDF tools that run entirely client-side in the user's browser. With zero server-side document persistence or background processing, all PDF manipulation (merging, splitting, conversion, signing, redacting, and OCR) executes locally via WebAssembly and modern browser capabilities, ensuring absolute confidentiality and data isolation.",
-   "version": "2.8.11",
+   "version": "2.8.12",
    "website": "https://www.bentopdf.com/",
    "source": "https://github.com/alam00000/bentopdf",
    "categories": [
@@ -440,7 +449,7 @@
     },
     {
      "name": "NGINX Prometheus Exporter",
-     "what": "Sidecar container (nginx-prometheus-exporter:1.5.3) scraping NGINX loopback statistics on port 8081 (/stub_status) and exposing Prometheus metrics on port 9113."
+     "what": "Sidecar container (nginx-prometheus-exporter:1.5.5) scraping NGINX loopback statistics on port 8081 (/stub_status) and exposing Prometheus metrics on port 9113."
     },
     {
      "name": "ConfigMap",
@@ -494,6 +503,7 @@
   {
    "id": "bookorbit",
    "path": "bookorbit",
+   "tree": "357593d4f19db82044583f2cb67c01911cf0f163",
    "name": "BookOrbit",
    "description": "BookOrbit is a self-hosted library management and reading platform for ebooks, PDFs, audiobooks, and comics, with built-in Kobo device sync, KOReader plugin support, optional Kokoro text-to-speech (TTS), and optional read-aloud audio alignment.",
    "version": null,
@@ -505,7 +515,7 @@
    "parts": [
     {
      "name": "BookOrbit App",
-     "what": "Core NestJS API and Vue 3 SPA running ghcr.io/bookorbit/bookorbit:latest on port 3000, with a wait-for-postgres init container, /api/v1/health probes, read-only root filesystem, fsGroupChangePolicy: OnRootMismatch, and optional PodDisruptionBudget."
+     "what": "Core NestJS API and Vue 3 SPA running ghcr.io/bookorbit/bookorbit:3.14.0 on port 3000, with a wait-for-postgres init container, /api/v1/health probes, read-only root filesystem, fsGroupChangePolicy: OnRootMismatch, and optional PodDisruptionBudget."
     },
     {
      "name": "PostgreSQL",
@@ -513,11 +523,11 @@
     },
     {
      "name": "Kokoro TTS",
-     "what": "Optional CPU text-to-speech FastAPI microservice (ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0) on port 8880, reachable in-cluster at http://<instance>-kokoro.<namespace>.svc.cluster.local:8880/v1, with /v1/audio/voices probes."
+     "what": "Optional CPU text-to-speech FastAPI microservice (ghcr.io/remsky/kokoro-fastapi-cpu:v0.11.0) on port 8880, reachable in-cluster at http://<instance>-kokoro.<namespace>.svc.cluster.local:8880/v1, with /v1/audio/voices probes."
     },
     {
      "name": "Read-Aloud Worker",
-     "what": "Optional STAlign read-aloud generation worker (ghcr.io/bookorbit/bookorbit-read-aloud-worker:latest) on port 8787, with a wait-for-app init container, read-only /books mount, shared /data/read-aloud subPath mount, and bearer-token health probes."
+     "what": "Optional STAlign read-aloud generation worker (ghcr.io/bookorbit/bookorbit-read-aloud-worker:3.14.0) on port 8787, with a wait-for-app init container, read-only /books mount, shared /data/read-aloud subPath mount, and bearer-token health probes."
     },
     {
      "name": "Application Config & Secrets",
@@ -556,6 +566,7 @@
   {
    "id": "calcom",
    "path": "calcom-timoni",
+   "tree": "e17369acac6b2356bd4edee86c6fc2efa2b9b9c6",
    "name": "Cal.com",
    "description": "Cal.com is an open-source scheduling infrastructure and privacy-first Calendly alternative. It allows individuals, teams, and organizations to manage their availability, book appointments, connect calendars, and automate booking workflows while maintaining complete ownership of their data.",
    "version": "6.2.0",
@@ -604,9 +615,10 @@
   {
    "id": "castopod",
    "path": "castopod",
+   "tree": "3c58a35702496e350cca4051daec23a9708833ac",
    "name": "Castopod",
    "description": "Castopod is an open-source, self-hosted podcast hosting platform built for podcasters who want to engage and interact with their audience. It features built-in Fediverse (ActivityPub) integration, Podcasting 2.0 support, privacy-preserving analytics, monetization hooks, and multi-podcast management.",
-   "version": "1.15.7",
+   "version": "1.15.8",
    "website": "https://castopod.org/",
    "source": "https://code.castopod.org/adaures/castopod",
    "categories": [
@@ -615,7 +627,7 @@
    "parts": [
     {
      "name": "Castopod Application",
-     "what": "Primary FrankenPHP web server (docker.io/castopod/castopod:1.15.7) listening on port 8080 (exposed via ClusterIP Service port 80), with a setup init container for MariaDB readiness/bootstrap/migrations/superadmin creation, /healthcheck startup/liveness/readiness probes, and an optional scheduler (supercronic) sidecar container running spark tasks:run."
+     "what": "Primary FrankenPHP web server (docker.io/castopod/castopod:1.15.8) listening on port 8080 (exposed via ClusterIP Service port 80), with a setup init container for MariaDB readiness/bootstrap/migrations/superadmin creation, /healthcheck startup/liveness/readiness probes, and an optional scheduler (supercronic) sidecar container running spark tasks:run."
     },
     {
      "name": "Application Secrets",
@@ -664,9 +676,10 @@
   {
    "id": "chatwoot",
    "path": "chatwoot-timoni/chatwoot",
+   "tree": "c85d1a013d36fa12a3cb2449aeda909b6a055448",
    "name": "Chatwoot",
    "description": "Chatwoot is an open-source, omni-channel customer engagement and support platform. It enables teams to manage customer conversations across live chat, email, WhatsApp, Instagram, Facebook, and Twitter from a single, unified dashboard.",
-   "version": "4.19.1",
+   "version": "4.21.0",
    "website": "https://www.chatwoot.com/",
    "source": "https://github.com/chatwoot/chatwoot",
    "categories": [
@@ -724,6 +737,7 @@
   {
    "id": "cloud9",
    "path": "cloud9",
+   "tree": "81105ed8ce91f20babcc58c72d078f6e9960bc9e",
    "name": "Cloud9",
    "description": "Cloud9 is an open-source, web-based Integrated Development Environment (IDE) that provides a complete, modern development environment with syntax highlighting, code auto-completion, split-view editing, interactive terminal access, and revision history directly in your browser. Powered by LinuxServer.io's optimized container packaging, this Timoni module delivers a cloud-native, production-ready Cloud9 deployment with persistent workspace storage and Kubernetes Gateway API integration.",
    "version": "1.29.2",
@@ -765,6 +779,7 @@
   {
    "id": "collabora",
    "path": "collabora",
+   "tree": "9372cccd93662220a8583adcafdd98e16e7a5766",
    "name": "Collabora",
    "description": "Collabora Online (CODE - Collabora Online Development Edition) is a powerful, open-source, web-based office suite that provides real-time collaborative document editing directly in your web browser. Built on the upstream Collabora Online architecture, this Timoni module delivers a cloud-native, production-ready Collabora deployment with Kubernetes Secret credentials management, in-memory RAM disk sandboxing, secure non-root operation, and Kubernetes Gateway API integration.",
    "version": "26.04.5.2.1",
@@ -825,9 +840,10 @@
   {
    "id": "coolify",
    "path": "coolify-timoni/coolify",
+   "tree": "d562fd2cb86260bd5c5544cf4dfd939ed0946584",
    "name": "Coolify",
    "description": "Coolify is an open-source & self-hostable alternative to Vercel, Heroku, Netlify and Railway for easily deploying websites, databases, web applications and 280+ one-click services to your own server.",
-   "version": "4.7.3",
+   "version": "4.7.13",
    "website": "https://coolify.io/",
    "source": "https://github.com/coollabsio/coolify",
    "categories": [
@@ -886,9 +902,10 @@
   {
    "id": "countly",
    "path": "countly",
+   "tree": "d44d9823fbc52990aa74b87a95e7695206957aeb",
    "name": "Countly",
    "description": "Countly brings first-party product analytics and user engagement together in one privacy-first platform, giving you control over your data, hosting, and customer experience.",
-   "version": "25.03.58",
+   "version": "25.03.62",
    "website": "https://countly.com/",
    "source": "https://github.com/Countly/countly-server",
    "categories": [
@@ -905,7 +922,7 @@
     },
     {
      "name": "MongoDB Database",
-     "what": "Dedicated MongoDB 9.0.4 StatefulSet managing application data, analytics events, and user collections with persistent storage (8Gi)."
+     "what": "Dedicated MongoDB 9.0.9 StatefulSet managing application data, analytics events, and user collections with persistent storage (8Gi)."
     },
     {
      "name": "Countly API Service",
@@ -943,9 +960,10 @@
   {
    "id": "discourse",
    "path": "discourse",
+   "tree": "fcbf5d497b79190990e789a65bb756843337ac44",
    "name": "Discourse",
    "description": "Discourse is an open-source, modern discussion platform built for community collaboration, long-form discussion, and real-time chat. It features end-to-end conversation management, robust trust levels, full-text vector search capabilities via pgvector, high-performance Redis caching, and asynchronous job processing powered by Sidekiq and Unicorn web workers.",
-   "version": "2026.7.5",
+   "version": "2026.7.8",
    "website": "https://www.discourse.org/",
    "source": "https://github.com/discourse/discourse",
    "categories": [
@@ -983,7 +1001,7 @@
     },
     {
      "name": "Bundled PostgreSQL",
-     "what": "Bundled standalone PostgreSQL StatefulSet with pgvector extension (pgvector/pgvector:0.8.7-pg18-trixie), automated schema and extension initialization scripts (02-discourse.sh), dedicated service account, and persistent data storage (8Gi)."
+     "what": "Bundled standalone PostgreSQL StatefulSet with pgvector extension (pgvector/pgvector:1.0.0-pg18-trixie), automated schema and extension initialization scripts (02-discourse.sh), dedicated service account, and persistent data storage (8Gi)."
     },
     {
      "name": "Bundled Redis",
@@ -1014,9 +1032,10 @@
   {
    "id": "docmost",
    "path": "docmost-timoni/docmost",
+   "tree": "e6f5d40ec15dbec907985519ac874c49310a0993",
    "name": "Docmost",
    "description": "Docmost is an open-source collaborative wiki and document sharing platform designed for technical teams and organizations. It provides real-time collaborative rich-text editing, organized knowledge spaces, permissions management, and diagrams integration as an open alternative to Notion, Confluence, and Slite.",
-   "version": "0.97",
+   "version": "0.98",
    "website": "https://docmost.com/",
    "source": "https://github.com/docmost/docmost",
    "categories": [
@@ -1025,15 +1044,15 @@
    "parts": [
     {
      "name": "Docmost Application",
-     "what": "Core collaborative documentation and wiki server running docker.io/docmost/docmost:0.97 on container port 3000, managing real-time collaboration, document spaces, and rich-text editing."
+     "what": "Core collaborative documentation and wiki server running docker.io/docmost/docmost:0.98 on container port 3000, managing real-time collaboration, document spaces, and rich-text editing."
     },
     {
      "name": "PostgreSQL Database",
-     "what": "Dedicated PostgreSQL 18 StatefulSet (docker.io/library/postgres:18.6-trixie) with persistent volume storage (8Gi), headless service, and automated database initialization with pg_trgm and unaccent extensions."
+     "what": "Dedicated PostgreSQL 18 StatefulSet (docker.io/library/postgres:18.7-trixie) with persistent volume storage (8Gi), headless service, and automated database initialization with pg_trgm and unaccent extensions."
     },
     {
      "name": "Valkey / Redis Cache & Pub/Sub",
-     "what": "Dedicated Valkey/Redis StatefulSet (docker.io/valkey/valkey:9.1.2-alpine) with persistent storage (1Gi) handling caching, session storage, and real-time collaboration channels."
+     "what": "Dedicated Valkey/Redis StatefulSet (docker.io/valkey/valkey:9.2.2-alpine) with persistent storage (1Gi) handling caching, session storage, and real-time collaboration channels."
     },
     {
      "name": "Docmost Service",
@@ -1082,6 +1101,7 @@
   {
    "id": "docs",
    "path": "docs",
+   "tree": "6df94227fd5ad2483f5253701f2a5ea2e3af9972",
    "name": "Docs (Impress)",
    "description": "Docs is an open-source text editor: web-native, made for real-time collaboration, cleanly structured documents and sub-docs with full ownership of your data.",
    "version": "5.5.0",
@@ -1145,9 +1165,10 @@
   {
    "id": "documenso",
    "path": "documenso",
+   "tree": "9d609690b98f70e0ff3022b54e4ddf96920b84e4",
    "name": "Documenso",
    "description": "Documenso is an open-source, modern document signing platform designed as an alternative to proprietary e-signature tools. Built with Next.js, Prisma, and TypeScript, Documenso provides complete control over document lifecycle workflows, cryptographic signing, tamper-evident audit trails, and customizable signing fields. It supports asynchronous background processing through BullMQ and Redis, scalable document storage via S3 or PostgreSQL, and seamless integration with PKCS#12 signing certificates.",
-   "version": "2.22.0",
+   "version": "2.23.1",
    "website": "https://documenso.com/",
    "source": "https://github.com/documenso/documenso",
    "categories": [
@@ -1192,7 +1213,7 @@
     },
     {
      "name": "Bundled PostgreSQL",
-     "what": "Bundled standalone PostgreSQL StatefulSet (postgres:18.6-trixie), headless and ClusterIP services, initialization scripts, dedicated service account, and persistent data storage (8Gi)."
+     "what": "Bundled standalone PostgreSQL StatefulSet (postgres:18.7-trixie), headless and ClusterIP services, initialization scripts, dedicated service account, and persistent data storage (8Gi)."
     },
     {
      "name": "Bundled Redis / Valkey",
@@ -1223,9 +1244,10 @@
   {
    "id": "docuseal",
    "path": "docuseal-timoni",
+   "tree": "8307df63bc37be5f756406685f3b7e49c921d13e",
    "name": "DocuSeal",
    "description": "DocuSeal is an open-source platform for digital document signing and automated processing workflows. It provides an intuitive web interface and API for creating, sending, filling, and signing PDF documents online as an open-source alternative to DocuSign and PandaDoc.",
-   "version": "3.3.4",
+   "version": "3.4.5",
    "website": "https://www.docuseal.com/",
    "source": "https://github.com/docusealco/docuseal",
    "categories": [
@@ -1234,7 +1256,7 @@
    "parts": [
     {
      "name": "DocuSeal Application",
-     "what": "Core web server and document engine running docker.io/docuseal/docuseal:3.3.4 on container port 3000 handling document generation, email delivery, and electronic signatures."
+     "what": "Core web server and document engine running docker.io/docuseal/docuseal:3.4.5 on container port 3000 handling document generation, email delivery, and electronic signatures."
     },
     {
      "name": "Kubernetes Service",
@@ -1262,9 +1284,10 @@
   {
    "id": "drawio",
    "path": "drawio",
+   "tree": "235dfafcd67e55febde2cf53dae73a9212a0e616",
    "name": "Drawio",
    "description": "draw.io (formerly diagrams.net) is free, open-source online diagramming and whiteboarding software for creating flowcharts, process diagrams, org charts, UML, ER, and network diagrams.",
-   "version": "32.6.1",
+   "version": "33.0.9",
    "website": "https://www.drawio.com/",
    "source": "https://github.com/jgraph/drawio",
    "categories": [
@@ -1302,6 +1325,7 @@
   {
    "id": "drupal",
    "path": "drupal-timoni/drupal-app",
+   "tree": "4efbf4cd8d72fc51e88ee678ee70df85ad5c096e",
    "name": "Drupal WxT",
    "description": "Drupal WxT is an open-source web content management distribution built on Drupal and the Web Experience Toolkit (WxT) to assist in building and maintaining multilingual, accessible, usable, and interoperable enterprise web platforms.",
    "version": "6.1.4",
@@ -1362,9 +1386,10 @@
   {
    "id": "erpnext",
    "path": "erpnext-timoni/erpnext",
+   "tree": "98abd6a6a510c79b4d28a5b16e27968b00d88ad8",
    "name": "ERPNext",
    "description": "ERPNext is a full-featured, open-source enterprise resource planning (ERP) system built on the Frappe framework. It provides end-to-end business management capabilities including accounting, human resources (HRMS), inventory and warehouse management, CRM, sales, purchasing, manufacturing, project management, and customer support for organizations of all sizes.",
-   "version": "16.52.1",
+   "version": "16.64.1",
    "website": "https://erpnext.com/",
    "source": "https://github.com/frappe/erpnext",
    "categories": [
@@ -1401,7 +1426,7 @@
     },
     {
      "name": "MariaDB StatefulSet",
-     "what": "Dedicated MariaDB relational database server (mariadb:12.3.3) on port 3306 with persistent volume storage (8Gi)."
+     "what": "Dedicated MariaDB relational database server (mariadb:12.3.4) on port 3306 with persistent volume storage (8Gi)."
     },
     {
      "name": "PostgreSQL StatefulSet",
@@ -1409,11 +1434,11 @@
     },
     {
      "name": "Valkey In-Memory Cache",
-     "what": "High-performance Valkey in-memory caching engine (valkey/valkey:9.0.6) on port 6379 for fast session and metadata lookup."
+     "what": "High-performance Valkey in-memory caching engine (valkey/valkey:9.2.2) on port 6379 for fast session and metadata lookup."
     },
     {
      "name": "Valkey Queue Broker",
-     "what": "Dedicated Valkey message queue and job broker (valkey/valkey:9.0.6) on port 6379 coordinating asynchronous worker execution."
+     "what": "Dedicated Valkey message queue and job broker (valkey/valkey:9.2.2) on port 6379 coordinating asynchronous worker execution."
     },
     {
      "name": "Persistent Storage Volumes",
@@ -1439,9 +1464,10 @@
   {
    "id": "farmos",
    "path": "farmos",
+   "tree": "7c4a3bf14029e808edfd8273829ba5bc96a8f0b6",
    "name": "farmOS",
    "description": "farmOS is a web-based application for farm management, planning, and record keeping. It is developed by a community of volunteers and aims to provide a standard platform for farmers, developers, and researchers to build upon.",
-   "version": null,
+   "version": "4.1.1",
    "website": "https://farmos.org/",
    "source": "https://github.com/farmOS/farmOS",
    "categories": [
@@ -1488,6 +1514,7 @@
   {
    "id": "fleetbase",
    "path": "fleetbase",
+   "tree": "485e02de74c87f805e4d6414dca27d52bf5668b0",
    "name": "Fleetbase",
    "description": "Fleetbase is an open-source, modular logistics and supply chain operating system. It provides dispatch, fleet management, live tracking, commerce, warehousing, and finance in a unified cloud-native platform with a REST API, webhooks, and an extension ecosystem. It supports self-hosting on Kubernetes infrastructure or managing operations via Fleetbase Cloud.",
    "version": "0.7.75",
@@ -1557,9 +1584,10 @@
   {
    "id": "forgejo",
    "path": "forgejo",
+   "tree": "157a6e554b133f44a6c36824c181a0a25094d147",
    "name": "Forgejo",
    "description": "Forgejo is a self-hosted, community-managed lightweight software forge written in Go. It provides Git repository hosting, pull requests, code review, issue tracking, wikis, package registries, and CI/CD via Forgejo Actions.",
-   "version": "17.0.2",
+   "version": "17.0.5",
    "website": "https://forgejo.org/",
    "source": "https://codeberg.org/forgejo/forgejo",
    "categories": [
@@ -1568,7 +1596,7 @@
    "parts": [
     {
      "name": "Forgejo Workload",
-     "what": "Primary Deployment running code.forgejo.org/forgejo/forgejo:17.0.2-rootless on HTTP port 3000 and SSH port 2222, with init containers (init-directories, init-app-ini, optional configure-gpg / configure-ssh-signing, configure-gitea) for directory setup, app.ini generation, database migrations, admin/LDAP/OAuth provisioning, and HTTP/TCP health probes."
+     "what": "Primary Deployment running code.forgejo.org/forgejo/forgejo:17.0.5-rootless on HTTP port 3000 and SSH port 2222, with init containers (init-directories, init-app-ini, optional configure-gpg / configure-ssh-signing, configure-gitea) for directory setup, app.ini generation, database migrations, admin/LDAP/OAuth provisioning, and HTTP/TCP health probes."
     },
     {
      "name": "HTTP & SSH Services",
@@ -1638,9 +1666,10 @@
   {
    "id": "ghost",
    "path": "ghost",
+   "tree": "c46f123002a0746ac363920b08a4ad8ca1cff590",
    "name": "Ghost",
    "description": "Ghost is a modern, open-source publishing platform built on Node.js designed for professional bloggers, online publications, independent journalists, and content creators. It features a rich editor, built-in member management, subscription payments, automated newsletter distribution, and SEO optimization.",
-   "version": "6.75.0",
+   "version": "6.85.2",
    "website": "https://ghost.org/",
    "source": "https://github.com/TryGhost/Ghost",
    "categories": [
@@ -1649,7 +1678,7 @@
    "parts": [
     {
      "name": "Ghost Core Application",
-     "what": "Node.js web and publishing application server running docker.io/library/ghost:6.75.0 on container port 2368, mounting persistent volume storage for media uploads, themes, and configuration assets."
+     "what": "Node.js web and publishing application server running docker.io/library/ghost:6.85.2 on container port 2368, mounting persistent volume storage for media uploads, themes, and configuration assets."
     },
     {
      "name": "MySQL Database Subchart",
@@ -1695,6 +1724,7 @@
   {
    "id": "gitea",
    "path": "gitea",
+   "tree": "41756f681c47477d343be97ac6f8305c8143dcee",
    "name": "Gitea",
    "description": "Gitea is a lightweight, self-hosted Git service written in Go providing repository hosting, code review, issue tracking, Git LFS, CI/CD Actions, and package registries. This Timoni module mirrors the HelmForge Gitea Helm chart with rootless container defaults, multi-database support (SQLite, PostgreSQL, MySQL, or external database), SSH access, Gateway API routing, External Secrets integration, and S3-compatible backups.",
    "version": "28.4.0",
@@ -1772,9 +1802,10 @@
   {
    "id": "grav",
    "path": "grav",
+   "tree": "dd0081759d47fbdaa2c0a88d561e737f4fb82317",
    "name": "Grav",
    "description": "Grav is a fast, simple, and flexible open-source flat-file CMS (Content Management System). Unlike traditional CMS platforms, Grav requires no database installation and stores content in Markdown files with YAML configuration, Twig templating, and smart caching.",
-   "version": "2.2.29",
+   "version": "2.2.48",
    "website": "https://getgrav.org/",
    "source": "https://github.com/getgrav/grav",
    "categories": [
@@ -1816,9 +1847,10 @@
   {
    "id": "heimdall",
    "path": "heimdall",
+   "tree": "3e7ad0ddd5e18cf754b6edb04a8fa8e349127be0",
    "name": "Heimdall",
    "description": "Heimdall Application Dashboard is an elegant and customizable dashboard solution for organizing and accessing all your web applications, links, and services from a single interface.",
-   "version": "2.8.3",
+   "version": "2.8.9",
    "website": "https://heimdall.site/",
    "source": "https://github.com/linuxserver/Heimdall",
    "categories": [
@@ -1864,6 +1896,7 @@
   {
    "id": "hievents",
    "path": "hievents",
+   "tree": "73906ada27fcb0ec2492e3b092c4364c6b7d636a",
    "name": "Hi.Events",
    "description": "Hi.Events is an open-source event management and ticket-selling platform designed as a modern, self-hosted alternative to platforms like Eventbrite. It provides complete control over event creation, attendee registration, ticket types, check-in processing, automated confirmation emails, and payment integrations.",
    "version": "1.11.3-beta",
@@ -1935,9 +1968,10 @@
   {
    "id": "hoppscotch",
    "path": "hoppscotch",
+   "tree": "ba1d5147b6fe76c9c419f0997f912a60cd4d4b60",
    "name": "Hoppscotch",
    "description": "Hoppscotch is a lightweight, open-source API development ecosystem. Built from the ground up as a fast, privacy-first alternative to tools like Postman and Insomnia, it enables developers and teams to create, test, and document REST, GraphQL, and WebSocket APIs directly from the browser or desktop application.",
-   "version": "2026.10.1",
+   "version": "2026.11.1",
    "website": "https://hoppscotch.io/",
    "source": "https://github.com/hoppscotch/hoppscotch",
    "categories": [
@@ -1995,6 +2029,7 @@
   {
    "id": "humhub",
    "path": "humhub",
+   "tree": "23b9978a698eeacc9d76a1db983c50d5ececc26d",
    "name": "HumHub",
    "description": "HumHub is an open-source, flexible, and feature-rich social network and collaboration platform built with PHP and the Yii framework. It is designed to facilitate communication, information sharing, project coordination, and teamwork within organizations, communities, and enterprises. Featuring customizable \"Spaces\", activity streams, rich directory search, granular access control, and an extensive module marketplace, HumHub enables teams to build tailored social intranets and interactive portals. It is a strong open-source alternative to Facebook.",
    "version": "1.17.2",
@@ -2042,9 +2077,10 @@
   {
    "id": "immich",
    "path": "immich",
+   "tree": "8c5a5ab94de0126d588faa1d15a9dc9e28d5130a",
    "name": "Immich",
    "description": "Immich is a self-hosted photo and video management solution. Easily back up, organize, and manage your photos on your own server. Immich helps you browse, search and organize your photos and videos with ease, without sacrificing your privacy.",
-   "version": "3.4.1",
+   "version": "4.0.1",
    "website": "https://immich.app/",
    "source": "https://github.com/immich-app/immich",
    "categories": [
@@ -2053,19 +2089,19 @@
    "parts": [
     {
      "name": "Immich Server",
-     "what": "Primary application Deployment running ghcr.io/immich-app/immich-server:v3.4.1. Provides the REST API, web UI, background microservices, and job orchestration. Exposes container port 2283 mapped to service port 80."
+     "what": "Primary application Deployment running ghcr.io/immich-app/immich-server:v4.0.1. Provides the REST API, web UI, background microservices, and job orchestration. Exposes container port 2283 mapped to service port 80."
     },
     {
      "name": "Immich Machine Learning",
-     "what": "Microservice Deployment running ghcr.io/immich-app/immich-machine-learning:v3.4.1 on port 3003. Handles heavy AI workloads including facial detection, CLIP image classification, and vector embeddings."
+     "what": "Microservice Deployment running ghcr.io/immich-app/immich-machine-learning:v4.0.1 on port 3003. Handles heavy AI workloads including facial detection, CLIP image classification, and vector embeddings."
     },
     {
      "name": "PostgreSQL Database",
-     "what": "Dedicated PostgreSQL 14 StatefulSet running ghcr.io/immich-app/postgres:14-vectorchord1.1.1-pgvector0.8.5 with VectorChord and pgvector extensions for fast vector indexing."
+     "what": "Dedicated PostgreSQL 14 StatefulSet running ghcr.io/immich-app/postgres:14-vectorchord1.1.1-pgvector0.8.7 with VectorChord and pgvector extensions for fast vector indexing."
     },
     {
      "name": "Valkey In-Memory Cache",
-     "what": "High-performance in-memory datastore StatefulSet running docker.io/valkey/valkey:8.1.11 on port 6379. Powers Immich background queues and caching."
+     "what": "High-performance in-memory datastore StatefulSet running docker.io/valkey/valkey:8.1.13 on port 6379. Powers Immich background queues and caching."
     },
     {
      "name": "Persistent Storage",
@@ -2100,6 +2136,7 @@
   {
    "id": "invoiceninja",
    "path": "invoiceninja",
+   "tree": "bc47ceec0c84685de1b4982265253b8d1480b1b3",
    "name": "Invoice Ninja",
    "description": "Invoice Ninja is a leading open-source invoicing, billing, payment processing, and time-tracking platform built for freelancers, agencies, and small-to-medium enterprises. Powered by Laravel and Flutter, it empowers businesses to generate professional invoices and quotes, accept payments across 30+ gateway integrations (including Stripe and PayPal), track billable tasks and expenses, manage client projects, and automate recurring subscriptions.",
    "version": "5.13.53",
@@ -2153,6 +2190,7 @@
   {
    "id": "jitsi-scaler",
    "path": "jitsi-scaler",
+   "tree": "5d317f69030791cdf254d535cd6afbe204c1bda3",
    "name": "Jitsi Scaler",
    "description": "Jitsi Scaler is a highly-available Kubernetes routing layer for deploying Jitsi Meet with multi-shard horizontal scaling. It coordinates traffic across up to 10 independent Jitsi Meet shards (shard0–shard9) behind an integrated HAProxy cluster with room-based sticky routing (url_param(room) for Jitsi/Excalidraw and url_param(padId) for Etherpad) and peer-synchronized stick-tables for seamless failover.",
    "version": null,
@@ -2204,6 +2242,7 @@
   {
    "id": "jupyterhub",
    "path": "jupyterhub",
+   "tree": "445a80d7727574e6dcd5aa9f616562d32c9a0b6a",
    "name": "JupyterHub",
    "description": "JupyterHub is a multi-user server for Jupyter notebooks that manages and scales interactive computing environments for teams, classrooms, and research platforms. It enables users to authenticate and dynamically spawn dedicated, isolated single-user JupyterLab/notebook server environments on Kubernetes via KubeSpawner.",
    "version": "5.4.6",
@@ -2266,6 +2305,7 @@
   {
    "id": "langflow",
    "path": "langflow",
+   "tree": "68b943defea68e3e31c94819a48c5420370f5500",
    "name": "Langflow",
    "description": "Langflow is a dynamic, visual framework and low-code web platform for building, prototyping, and deploying multi-agent applications, Retrieval-Augmented Generation (RAG) pipelines, and Large Language Model (LLM) workflows. With an intuitive drag-and-drop canvas, customizable Python components, and native support for major AI frameworks (including LangChain, LlamaIndex, OpenAI, Anthropic, and Hugging Face), Langflow empowers developers to experiment, iterate, and deploy production-ready generative AI solutions seamlessly.",
    "version": "1.13.2",
@@ -2327,6 +2367,7 @@
   {
    "id": "limesurvey",
    "path": "limesurvey",
+   "tree": "a0035cbde5c399f3c98163d46ce7ddf6d3e55e4a",
    "name": "LimeSurvey",
    "description": "LimeSurvey is the leading open-source online statistical survey web application. It enables users to develop, publish, and collect responses from online surveys without requiring software development experience. It supports rich question types, advanced survey branching logic, multi-language support, token-based respondent access management, and comprehensive data analytics and export.",
    "version": "7.7.0.1",
@@ -2384,6 +2425,7 @@
   {
    "id": "listmonk",
    "path": "listmonk-timoni",
+   "tree": "327c53514f69b9a62861d5765c2bb52c53464344",
    "name": "Listmonk",
    "description": "Listmonk is a standalone, high-performance, self-hosted newsletter and mailing list manager. Written in Go and powered by PostgreSQL, it provides multi-list subscriber management, transactional messaging, rich analytics, custom email templating, dynamic subscriber attributes, and high-throughput email delivery via multi-threaded worker pools.",
    "version": "6.2.0",
@@ -2441,6 +2483,7 @@
   {
    "id": "mastodon",
    "path": "mastodon-timoni/mastodon",
+   "tree": "6a37e5ee088098a9e9636229e2f6f5fc15be94a7",
    "name": "Mastodon",
    "description": "Mastodon is a free, decentralized, open-source social networking platform built on the W3C ActivityPub open protocol. Operating as a core pillar of the Fediverse, Mastodon enables independent servers (\"instances\") to interconnect seamlessly, allowing users to follow profiles, publish posts, share media, and interact across independent communities without central corporate control or algorithmic manipulation.",
    "version": "4.7.3",
@@ -2502,11 +2545,12 @@
     "mastodon/mastodon",
     "mastodon/mastodon-streaming"
    ],
-   "logo": null
+   "logo": "<svg xmlns=\"http://www.w3.org/2000/svg\" xml:space=\"preserve\" viewBox=\"0 0 512 512\"><linearGradient id=\"a\" x1=\"254\" x2=\"254\" y1=\"513\" y2=\"1\" gradientTransform=\"matrix(1 0 0 -1 2 513)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" style=\"stop-color:#6364ff\"/><stop offset=\"1\" style=\"stop-color:#563acc\"/></linearGradient><path d=\"M494.3 113.4C486.9 58.3 439 15 382.1 6.6 372.5 5.2 336.2 0 252 0h-.6c-84.2 0-102.2 5.2-111.8 6.6-55.3 8.2-105.7 47.1-118 102.8-5.9 27.4-6.5 57.8-5.4 85.7 1.6 40 1.9 79.9 5.5 119.7 2.5 26.4 6.9 52.7 13.1 78.5 11.6 47.7 58.7 87.4 104.9 103.6 49.4 16.9 102.6 19.7 153.5 8.1 5.6-1.3 11.1-2.8 16.6-4.5 12.4-3.9 26.9-8.3 37.5-16.1.1-.1.3-.2.4-.4s.1-.3.1-.5v-38.6c0-.2 0-.3-.1-.5s-.2-.3-.3-.4-.3-.2-.5-.2h-.5c-32.6 7.8-66.1 11.7-99.6 11.6-57.7 0-73.2-27.4-77.7-38.8-3.6-9.9-5.8-20.1-6.7-30.6 0-.2 0-.4.1-.5.1-.2.2-.3.3-.4s.3-.2.5-.2h.5c32.1 7.7 65 11.6 98 11.6 7.9 0 15.8 0 23.8-.2 33.2-.9 68.2-2.6 100.8-9 .8-.2 1.6-.3 2.3-.5 51.5-9.9 100.5-40.9 105.5-119.5.2-3.1.7-32.4.7-35.6-.1-11 3.4-77.5-.6-118.3\" style=\"fill:url(#a)\"/><path d=\"M412.7 175.2v136.7h-54.2V179.2c0-27.9-11.6-42.2-35.3-42.2-26 0-39.1 16.8-39.1 50.1v72.6h-53.8v-72.6c0-33.3-13.1-50.1-39.1-50.1-23.5 0-35.3 14.2-35.3 42.2v132.6h-54.1V175.2c0-27.9 7.1-50.1 21.4-66.6 14.7-16.4 34-24.8 58-24.8 27.7 0 48.7 10.7 62.6 32l13.5 22.6 13.5-22.6c14-21.3 34.9-32 62.6-32 23.9 0 43.2 8.4 58 24.8q21.3 24.6 21.3 66.6\" style=\"fill:#fff\"/></svg>"
   },
   {
    "id": "matomo",
    "path": "matomo",
+   "tree": "498d05665701ca908bd6c1bd1046cfd203c09ada",
    "name": "Matomo",
    "description": "Matomo (formerly Piwik) is the leading open-source web analytics platform, delivering privacy-centric metrics with 100% data ownership. Offering an ethical alternative to Google Analytics, Matomo provides real-time visitor reporting, heatmaps, session recordings, conversion funnels, custom dimensions, and campaign tracking while strictly complying with global privacy laws such as GDPR, HIPAA, and CCPA.",
    "version": "5.14.2",
@@ -2568,6 +2612,7 @@
   {
    "id": "mattermost",
    "path": "mattermost",
+   "tree": "37e6aa468a096736441f3d36d7e5f79f797384cb",
    "name": "Mattermost",
    "description": "Mattermost is an open-source, self-hosted collaboration platform that provides secure messaging, voice/audio channels, project management, and developer workflow automation across the entire software development lifecycle. Designed for enterprise security and data control, Mattermost runs securely on Kubernetes with high availability, full persistence, and native PostgreSQL database integration via CloudNativePG.",
    "version": "12.1.0",
@@ -2621,6 +2666,7 @@
   {
    "id": "meet",
    "path": "meet",
+   "tree": "f452f10ca9aaa0659ebb58c1c5d107f26f7bdbca",
    "name": "Meet",
    "description": "Meet is an open-source, sovereign video conferencing web application developed by La Suite Numérique (French inter-ministerial digital team). Designed for seamless and secure remote collaboration, Meet provides high-performance real-time audio and video conferencing powered by LiveKit WebRTC, comprehensive meeting intelligence features (including automated speech transcription and AI summarization via Celery workers), media storage with MinIO, and identity federation using Keycloak OIDC.",
    "version": "1.36.3",
@@ -2703,11 +2749,12 @@
     "lasuite/meet-summary",
     "lasuite/meet-agents"
    ],
-   "logo": null
+   "logo": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"3 4 35 24\"><path d=\"M4.12361 11.0152C4 11.6494 4 12.4305 4 13.7388V16.886C4 18.5092 4 19.3208 4.23607 20.0474C4.44495 20.6902 4.78662 21.282 5.23892 21.7844C5.7501 22.3521 6.45297 22.7579 7.85872 23.5695L10.5842 25.1431C11.8283 25.8614 12.5219 26.2618 13.1829 26.4545V16.7441C13.1829 16.2587 12.9178 15.812 12.4917 15.5796L4.12361 11.0152Z\" fill=\"#252525\"/><path d=\"M26.9113 12.4414V17.5045C26.9113 18.2046 27.2155 18.8701 27.7448 19.3282L31.3889 22.4817C31.6022 22.6622 31.8236 22.8098 32.0532 22.9246C32.291 23.0312 32.5207 23.0845 32.7421 23.0845C33.2177 23.0845 33.5991 22.9287 33.8861 22.6171C34.1813 22.2972 34.3289 21.8831 34.3289 21.3746V8.58126C34.3289 8.07281 34.1813 7.66276 33.8861 7.35113C33.5991 7.0313 33.2177 6.87138 32.7421 6.87138C32.5207 6.87138 32.291 6.92469 32.0532 7.0313C31.8236 7.13791 31.6022 7.28552 31.3889 7.47414L27.7477 10.6152C27.2166 11.0734 26.9113 11.74 26.9113 12.4414Z\" fill=\"#252525\"/><path d=\"M5.34145 9.20693C5.24012 9.15166 5.13386 9.11423 5.02627 9.09356C5.09416 9.0069 5.16509 8.92246 5.23897 8.8404C5.75015 8.27267 6.45303 7.86686 7.85877 7.05525L10.5843 5.48166C11.99 4.67005 12.6929 4.26424 13.4402 4.1054C14.1014 3.96487 14.7847 3.96487 15.4459 4.1054C16.1931 4.26424 16.896 4.67005 18.3017 5.48166L20.9951 7.03669C21.0059 7.04286 21.0166 7.04905 21.0273 7.05526C22.4331 7.86687 23.136 8.27268 23.6471 8.84041C24.0994 9.34274 24.4411 9.93452 24.65 10.5774C24.8861 11.304 24.8861 12.1156 24.8861 13.7388V16.886C24.8861 18.5092 24.8861 19.3208 24.65 20.0474C24.4411 20.6903 24.0994 21.282 23.6471 21.7844C23.136 22.3521 22.4331 22.7579 21.0274 23.5695C21.0154 23.5764 21.0032 23.5834 20.9912 23.5903L18.3017 25.1431C16.896 25.9547 16.1931 26.3605 15.4459 26.5194C15.4151 26.5259 15.3844 26.5321 15.3536 26.538L15.3536 16.7441C15.3536 15.4644 14.6546 14.2869 13.5311 13.6741L5.34145 9.20693Z\" fill=\"#252525\"/></svg>"
   },
   {
    "id": "metabase",
    "path": "metabase",
+   "tree": "f1643c033cf31c9bd21b0d860033416ecf8d68b1",
    "name": "Metabase",
    "description": "Metabase is an open-source business intelligence and data analytics platform that allows teams to explore data, build interactive dashboards, and generate automated reports without requiring technical SQL knowledge. By lowering technical barriers while preserving enterprise governance and data security, Metabase empowers organizations to make data-driven decisions seamlessly.",
    "version": "0.65.1",
@@ -2759,11 +2806,12 @@
    "images": [
     "metabase/metabase"
    ],
-   "logo": null
+   "logo": "<svg xmlns=\"http://www.w3.org/2000/svg\" xml:space=\"preserve\" id=\"Layer_1\" x=\"0\" y=\"0\" version=\"1.1\" viewBox=\"53.5 0 405 512\"><style>.st0,.st1{fill:#509ee3}.st1{opacity:.2;enable-background:new}</style><ellipse cx=\"84.2\" cy=\"130.9\" class=\"st0\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"84.2\" cy=\"218.2\" class=\"st0\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"170.1\" cy=\"130.9\" class=\"st1\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"170.1\" cy=\"219\" class=\"st0\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"256\" cy=\"130.9\" class=\"st1\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"256\" cy=\"31.2\" class=\"st1\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"256\" cy=\"219\" class=\"st1\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"341.9\" cy=\"130.9\" class=\"st1\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"427.8\" cy=\"130.9\" class=\"st0\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"341.9\" cy=\"219\" class=\"st0\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"427.8\" cy=\"219\" class=\"st0\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"84.2\" cy=\"305.4\" class=\"st0\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"170.1\" cy=\"306.3\" class=\"st1\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"256\" cy=\"306.3\" class=\"st0\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"341.9\" cy=\"306.3\" class=\"st1\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"427.8\" cy=\"306.3\" class=\"st0\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"84.2\" cy=\"392.7\" class=\"st0\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"170.1\" cy=\"393.6\" class=\"st1\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"256\" cy=\"393.6\" class=\"st1\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"256\" cy=\"480.8\" class=\"st1\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"341.9\" cy=\"393.6\" class=\"st1\" rx=\"30.7\" ry=\"31.2\"/><ellipse cx=\"427.8\" cy=\"393.6\" class=\"st0\" rx=\"30.7\" ry=\"31.2\"/></svg>"
   },
   {
    "id": "middleware",
    "path": "middleware",
+   "tree": "823a3f162de4d4682737d6017493f59a981c4bc5",
    "name": "Middleware",
    "description": "Middleware is an open-source engineering management and DORA metrics platform designed to help engineering teams track, understand, and improve their delivery performance. It measures key DORA metrics including Deployment Frequency, Lead Time for Changes, Mean Time to Recovery (MTTR), and Change Failure Rate across CI/CD and Git provider integrations.",
    "version": "0.3.1",
@@ -2825,6 +2873,7 @@
   {
    "id": "moodle",
    "path": "moodle",
+   "tree": "984762920db70f43eadeac31243835d8c28e8ba5",
    "name": "Moodle",
    "description": "Moodle is a free, open-source learning management system (LMS) designed to provide educators, administrators, and learners with a single robust, secure, and integrated system to create personalized learning environments. It features course management, interactive assignments, quizzes, gradebooks, collaborative activities, multilingual support, and a rich plugin ecosystem.",
    "version": "5.3.0",
@@ -2889,6 +2938,7 @@
   {
    "id": "n8n",
    "path": "n8n",
+   "tree": "49ff87cb11a4dcfdc66b831b7439ce0554bdadb6",
    "name": "n8n",
    "description": "n8n is an extensible, open-source workflow automation platform that enables users to connect disparate services, automate complex multi-step processes, and build custom API integrations with both low-code and code-native flexibility. Featuring native queue mode scaling with Redis and support for isolated task runner sidecars, n8n provides an enterprise-ready automation engine that maintains strict data sovereignty and security within Kubernetes clusters.",
    "version": "2.46.0",
@@ -2946,11 +2996,12 @@
     "n8nio/n8n",
     "n8nio/runners"
    ],
-   "logo": null
+   "logo": "<svg xmlns=\"http://www.w3.org/2000/svg\" xml:space=\"preserve\" viewBox=\"0 121.3 512.1 269.6\"><path d=\"M458.1 229.1c-25.1 0-46.2-17.2-52.2-40.4h-61.8c-13.2 0-24.4 9.5-26.6 22.5l-2.2 13.3c-2 12.2-8.2 23.4-17.5 31.6 9.3 8.2 15.5 19.3 17.5 31.6l2.2 13.3c2.2 13 13.4 22.5 26.6 22.5h7.9c6-23.2 27.1-40.4 52.2-40.4 29.8 0 53.9 24.1 53.9 53.9s-24.1 53.9-53.9 53.9c-25.1 0-46.2-17.2-52.2-40.4h-7.9c-26.3 0-48.8-19-53.2-45l-2.2-13.3c-2.2-13-13.4-22.5-26.6-22.5h-21.4c-6 23.2-27.1 40.4-52.2 40.4s-46.2-17.2-52.2-40.4H106c-6 23.2-27.1 40.4-52.2 40.4C24.1 309.9 0 285.8 0 256s24.1-53.9 53.9-53.9c25.1 0 46.2 17.2 52.2 40.4h30.3c6-23.2 27.1-40.4 52.2-40.4s46.2 17.2 52.2 40.4h21.4c13.2 0 24.4-9.5 26.6-22.5l2.2-13.3c4.3-26 26.8-45 53.2-45H406c6-23.2 27.1-40.4 52.2-40.4 29.8 0 53.9 24.1 53.9 53.9s-24.2 53.9-54 53.9m0-27c14.9 0 26.9-12.1 26.9-26.9s-12.1-26.9-26.9-26.9-26.9 12.1-26.9 26.9 12 26.9 26.9 26.9M53.9 282.9c14.9 0 26.9-12.1 26.9-26.9s-12.1-26.9-26.9-26.9-27 12-27 26.9 12.1 26.9 27 26.9M215.6 256c0 14.9-12.1 26.9-26.9 26.9s-26.9-12.1-26.9-26.9 12.1-26.9 26.9-26.9 26.9 12 26.9 26.9m215.6 80.8c0 14.9-12.1 26.9-26.9 26.9-14.9 0-26.9-12.1-26.9-26.9s12.1-26.9 26.9-26.9 26.9 12.1 26.9 26.9\" style=\"fill-rule:evenodd;clip-rule:evenodd;fill:#ea4b71\"/></svg>"
   },
   {
    "id": "netbox",
    "path": "netbox-timoni/netbox",
+   "tree": "08b26cb57380b2d6c7463bd121aa316cde8a0620",
    "name": "NetBox",
    "description": "NetBox is an open-source Network Infrastructure Automation (NIA) and Network Source of Truth (NSoT) application designed to manage and document computer networks, IP address management (IPAM), and datacenter infrastructure management (DCIM).",
    "version": "4.6.9",
@@ -3017,6 +3068,7 @@
   {
    "id": "nextcloud",
    "path": "nextcloud-timoni/app",
+   "tree": "9737819a0fb7461d3279a3f2a33fa0d362e7ed95",
    "name": "Nextcloud",
    "description": "Nextcloud is an open-source, on-premises content collaboration platform that provides file storage, synchronization, real-time document editing, communication, and groupware capabilities while maintaining complete data sovereignty and enterprise security.",
    "version": "34.0.3-apache",
@@ -3071,6 +3123,7 @@
   {
    "id": "nexus-oss",
    "path": "nexus-oss",
+   "tree": "f81cf7f3882759b903494e06713b031b61986c32",
    "name": "Nexus OSS",
    "description": "Sonatype Nexus OSS is an open-source artifact repository manager that organizes, stores, and distributes software components and build dependencies across major package ecosystems (Docker, Maven, npm, PyPI, Helm, NuGet, and more). It helps DevOps and software engineering teams centralize binary management, accelerate builds, proxy public repositories, and maintain control over software supply chain artifacts.",
    "version": "3.97.3",
@@ -3110,6 +3163,7 @@
   {
    "id": "nocodb",
    "path": "nocodb",
+   "tree": "076db5487e5de75660a12497a54dc61b1c004a4d",
    "name": "NocoDB",
    "description": "NocoDB is an open-source No-Code database platform that transforms any relational database (PostgreSQL, MySQL, SQL Server, SQLite) into an interactive, smart spreadsheet. It serves as a self-hosted alternative to Airtable, allowing teams to collaborate on relational data, create grid, gallery, kanban, and form views, generate REST and GraphQL APIs automatically, and integrate workflows without writing code.",
    "version": "0.301.5",
@@ -3158,6 +3212,7 @@
   {
    "id": "ntfy",
    "path": "ntfy",
+   "tree": "59774a6e5da854fcd1f03ad8b12937e5808fd9ea",
    "name": "ntfy",
    "description": "ntfy is an open-source, self-hosted HTTP-based pub-sub push notification service. It allows scripts, services, and servers to send push notifications to phones or desktops via simple PUT/POST requests, with support for SQLite or PostgreSQL storage, access control, attachments, Prometheus metrics, OIDC SSO, outbound SMTP, and S3 backups.",
    "version": "2.32.0",
@@ -3236,6 +3291,7 @@
   {
    "id": "opencloud",
    "path": "opencloud",
+   "tree": "c57abbc14c3d390298599b598b898857dcd5b74c",
    "name": "OpenCloud",
    "description": "OpenCloud is an open-source, database-free file collaboration and sync-and-share platform built in Go for native browser identity (OIDC), Graph API, and WebDAV access. Storing configuration, identity keys, file metadata, and extended attributes (xattrs) together on a single persistent POSIX volume without requiring external SQL databases, OpenCloud runs as a hardened monolithic Kubernetes Deployment with native TLS, xattr storage admission verification, optional Gateway API (HTTPRoute + BackendTLSPolicy) routing, authenticated Prometheus metrics, and External Secrets Operator integration.",
    "version": "9.1.1",
@@ -3312,6 +3368,7 @@
   {
    "id": "opencut",
    "path": "opencut",
+   "tree": "82ee21b8d8c206e046bfc0bc4657403ed1806daf",
    "name": "OpenCut",
    "description": "OpenCut is an open-source, web-based video editor, featuring video timeline editing, PostgreSQL for persistence, and Redis (via an Upstash-compatible Redis-over-HTTP bridge) for cache and session state.",
    "version": "0.3.0",
@@ -3390,6 +3447,7 @@
   {
    "id": "openhab",
    "path": "openhab",
+   "tree": "a73b35b8ef17d6ea9f95c8719e3d3a7dba147022",
    "name": "openHAB",
    "description": "openHAB is a vendor-neutral, open-source smart home automation platform designed to integrate diverse home automation devices, protocols, and technologies into a single unified system with local data sovereignty and flexible automation rule engines.",
    "version": "5.2.1",
@@ -3447,6 +3505,7 @@
   {
    "id": "openproject",
    "path": "openproject-timoni/openproject",
+   "tree": "5ea13ca2084e0cd07003f4c8baa54058952bd696",
    "name": "OpenProject",
    "description": "OpenProject is the leading open-source project management software, providing classical, agile, and hybrid project management tools, team collaboration, task tracking, Gantt charts, roadmapping, and document sharing with total data sovereignty.",
    "version": "17.8.0-slim",
@@ -3512,6 +3571,7 @@
   {
    "id": "opensign",
    "path": "opensign",
+   "tree": "fb9c2a823219429cea0cb60db1f27acc80b1d003",
    "name": "OpenSign",
    "description": "OpenSign is a free and open-source electronic signature solution designed as an alternative to proprietary e-sign tools such as DocuSign and Adobe Sign. It allows organizations to sign, send, track, and manage legally binding digital contracts, PDF documents, and certificates with full control over data privacy and document integrity.",
    "version": "3.1.0",
@@ -3564,11 +3624,12 @@
     "opensign/opensignserver",
     "opensign/opensign"
    ],
-   "logo": null
+   "logo": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\"><image width=\"96\" height=\"96\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgEAIAAAA9ajwsAAADwUlEQVR4nOzdT0hsZRzG8ec9M3fR9VbXcLwlM3LjBjH33pVB6BCmIQYildnUoqURtcuiRQqSERXkwogWRWVIttD+WETgohIKrVZBjhJBKNpATjAOJdQ0njdmmjcoXWR6hjn2fY4wZ97fGc7ms3jAM+9EvXdaH+ubsvecmr9qQYQcJnPmXs+dE/JfAiAAAQhAAAIQgAAEIAABCEAAAhCAAAQgAAEIQAACEIAABCAAAQhAADoAUNSdHH/skuKyZmZvwn9YXUqbbjchtYnN+CsajjZG+7SlhO1w6+EAFDNv+hu+P//M64+OLt7UllxOvO1GpCZ5xEybJ3pOp6cfz3+r7OgvFyurq25c74By6rZp+U2D17xy5Qct3507d3bDjUhNcquy+jr6YmTCFHX78dOhA/0/OlBCCS27NwAC0GEBBRwAAQhAAAIQgAAEIAABCEAAAhCAAAQgAAEIQAACEIAABKA6BhQN+gYBHnlZc7Yw/nNiN2U/9TN2zg1Ckm1JmTO3nXn+im+iM5GnvSE3AFBtAM0oZ3cu/9B150Mj2d6dZ4sFdShnXpO0qNXA7370Y9bO2uGFhrfWn7q7Z6ldN8aVkuyWGwMoaEA5NUvmS9PqTepd71XvuvKi1irNzriL6jn2PpPyUuYGs1amo44Ab0UH+hcdaDnwO1CiKdGU6OMt0QACEIAABCAAAQhAAAIQgAAEIAABCEAAAhCAAAQgAAEIQAACEIAABCAAAQhAAAIQgAAEIAABCEAAAhCAAAQgAAEIQAACEIAABCAAAQhAAAIQgMIBqLLJS3i/2x/m3Tkqhz/oT5Q+0/nSmD+ghDYVnu1RZm3ctvsX7JT9UQrfxi7hBzSuvPJLH32Ymvx+L2lfMHcor3WdV9buqqF6zVfKKaabFVOuutJiGrT7t2v2r9TmUwVldOna32PNVz+njLb1oC6pORwb05wMQFKjGlv7Wt5vSpffKK3ryy9qc2NJ/Yq7079S+sc1+1dq86n+6mubOt2QDkQHOmwHokRToo9UogEEIAABCEAAAhCAAAQgAAEIQAACEIAABCAAAQhAAAIQgAAUFKAg/xufUUyZ4sXiSOmWX6d/Gyo+8OeKG5NgY5KmoDfsJzZps5I2dbr6G0fugroH9GTkZe9y73v3/zRmI1lzl/lYnToVoge+wn68JKvu4sreqr1QfdwlZIDKf6Y04DdVHoL53Iby97BO0PGFO6ED0YHqpgMBCEAAAhCAAAQgAAEIQAACEIAABCAAAQhAAAIQgAAEIAABCEAAAhCADgD0xwA0veaaWgwZggAAAABJRU5ErkJggg==\"/></svg>"
   },
   {
    "id": "opnform",
    "path": "OpnForm",
+   "tree": "319acdb855156a9961437cc3881766a4fab34cb3",
    "name": "OpnForm",
    "description": "OpnForm is an open-source, no-code form builder that lets you create, customize, and share forms in minutes without writing code. Built with a Laravel PHP-FPM API, a Nuxt 4 SSR frontend, background queue workers, and a cron scheduler, it supports file uploads, conditional logic, email notifications, webhooks, and third-party integrations.",
    "version": "2.8.6",
@@ -3651,6 +3712,7 @@
   {
    "id": "paperless",
    "path": "paperless-timoni",
+   "tree": "134432a0bd86ab88e14eac8c3e1d669ce1e8b0ae",
    "name": "Paperless-ngx",
    "description": "Paperless-ngx is an open-source document management system that transforms physical documents into searchable online archives. Using optical character recognition (OCR), machine learning tagging, and automated document indexing, Paperless-ngx organizes scanned receipts, invoices, statements, and PDFs into an accessible, searchable repository.",
    "version": "3.3.4",
@@ -3701,11 +3763,12 @@
    "images": [
     "paperless-ngx/paperless-ngx"
    ],
-   "logo": null
+   "logo": "<svg xmlns=\"http://www.w3.org/2000/svg\" xml:space=\"preserve\" viewBox=\"43.38 0.14 425.32 512.02\"><path d=\"M136.8 459.6c-2.3-10.8-6.9-32.5-7.4-32.5-96.5-57.7-85.1-157.6-53.1-214.7 6.9 71.9 134.2 121.6 60 209.6-.6 1.1 3.4 14.8 6.9 27.4 14.8-25.1 37.1-55.4 36-58.2-91.4-222.7 194.1-239.8 253.5-378 26.8 133.6-13.7 340.3-243.3 392.9-1.1.6-41.7 71.9-43.4 72.5 0-1.1-17.1-.6-14.8-6.3 1.1-3.6 3.3-8.1 5.6-12.7m56.6-98.8c-36-85.1 69.7-178.7 122.2-202.1C208.2 254.6 189.9 326 193.4 360.8M134 405.9c29.1-33.7-5.1-91.4-25.7-110.2 34.8 60 32.5 94.8 25.7 110.2\" style=\"fill:#17541f\" transform=\"translate(-15.306 -14.379)scale(1.10017)\"/></svg>"
   },
   {
    "id": "papra",
    "path": "papra",
+   "tree": "cc2230b4b4ec28be3dbe1f167ef887efee6cf5a0",
    "name": "Papra",
    "description": "Papra is a minimalist, open-source, self-hosted document archiving and management platform designed for private individuals and organizations. Built as a single-writer Node.js application with embedded SQLite/libSQL database storage, a native persistent libSQL background task queue, optional envelope encryption for documents and local databases, S3-compatible object storage, protected loopback first-admin bootstrapping, External Secrets Operator integration, and Kubernetes Gateway API routing.",
    "version": "26.7.1",
@@ -3768,6 +3831,7 @@
   {
    "id": "peertube",
    "path": "peertube",
+   "tree": "88e4ae6037d382aaecee953c6569a13afb2b703e",
    "name": "PeerTube",
    "description": "PeerTube is a free, open-source, decentralized video and live streaming platform powered by ActivityPub and WebTorrent/HLS P2P. Developed by Framasoft, it enables individuals, organizations, and communities to run independent video hosting instances that federate seamlessly across the Fediverse without corporate walled gardens or tracking.",
    "version": "8.2.2",
@@ -3820,6 +3884,7 @@
   {
    "id": "pimcore",
    "path": "pimcore",
+   "tree": "11313b3bf79726c585b8e2224fad2edf34d389f3",
    "name": "Pimcore",
    "description": "Pimcore is an open-source digital experience platform (DXP), product information management (PIM), master data management (MDM), digital asset management (DAM), customer data platform (CDP), and digital commerce framework. Built on the Symfony PHP framework, Pimcore centralizes enterprise master data, digital assets, and customer experiences into a composable, cloud-native architecture.",
    "version": "1.0.1",
@@ -3888,6 +3953,7 @@
   {
    "id": "plane-enterprise",
    "path": "plane-enterprise-timoni/plane",
+   "tree": "bdb6d4061becf6148f7f04105c3d3db0256eaf52",
    "name": "Plane Enterprise",
    "description": "Plane provides project management and knowledge management for teams and agents. Plane brings projects, docs, and AI-powered workflows into one unified workspace so teams and agents can plan, execute, and stay aligned.",
    "version": "2.6.3",
@@ -4006,6 +4072,7 @@
   {
    "id": "reactive-resume",
    "path": "reactive-resume",
+   "tree": "0af69b32bc0253ac1970b0d5c710f6f8f7350d6b",
    "name": "Reactive Resume",
    "description": "Reactive Resume is a free, open-source resume builder designed to simplify the creation, customization, and management of resumes. It features real-time editing, multiple customizable templates, multi-page support, custom typography and colors, structured section management, private PDF export, and multi-language support.",
    "version": "5.3.0",
@@ -4063,6 +4130,7 @@
   {
    "id": "readeck",
    "path": "readeck-timoni",
+   "tree": "7c19fb28942c11f6432db39981c2a4ae89cf5c19",
    "name": "Readeck",
    "description": "Readeck is a self-hosted read-it-later and bookmarking tool designed for reading without distractions. It strips web pages of ads and clutter to extract and archive articles, bookmarks, and images for easy reading and reference.",
    "version": "0.23.5",
@@ -4093,11 +4161,12 @@
    "images": [
     "readeck/readeck"
    ],
-   "logo": null
+   "logo": "<svg xmlns=\"http://www.w3.org/2000/svg\" xml:space=\"preserve\" id=\"Layer_1\" x=\"0\" y=\"0\" version=\"1.1\" viewBox=\"0 0 512 512\"><style>.st1{fill:#46bbd6}</style><path d=\"m398.6 144.7-217 101.2v155.5l276.6-129z\" style=\"fill:#fbce55\"/><path d=\"M181.6 249.2v155.5L411.8 512 398 427.8l73.3-43.5z\" class=\"st1\"/><path d=\"M40.6 77.7h140.9v417.5H40.6z\" style=\"fill:#096f86\"/><path d=\"M40.6 77.7v9l407.9 190.2 9.7-4.5z\" style=\"fill-opacity:.3137\"/><path d=\"m181.6 0-141 77.7 417.5 194.7V116.9z\" class=\"st1\"/></svg>"
   },
   {
    "id": "saleor",
    "path": "saleor-timoni/saleor",
+   "tree": "f4dded337ab20aab5b2e76e61a92e546790cfce4",
    "name": "Saleor",
    "description": "Saleor is an open-source, headless, composable e-commerce platform built on Python (Django), GraphQL, and React. It delivers ultra-fast shopping experiences with a flexible API-first architecture, multi-channel and multi-currency capabilities, headless checkout, and an extensible modern dashboard.",
    "version": "3.23.31",
@@ -4158,11 +4227,70 @@
     "saleor/saleor",
     "saleor/saleor-dashboard"
    ],
-   "logo": null
+   "logo": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 96\"><image width=\"96\" height=\"96\" href=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAACUUlEQVR4nOzbzY8LcRjAcUYnK1kjPcmyuy666x+wsUecLW7YsGRZL5Fl165dREM2SpVIpKr6Rts0ghAOoiE44OhlXFouuGjqoLdO0x4mTs9F4tbf5NfN9znN81w2+SSb6Ry+vlVr1i5h/j+GPAAEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQJ0C5JMH5dPf33flcsj0efQXE6nMq9dvZNMeyLKs+4V8ILBODmrnwcNHbdHx7l/s+tWwZzq2/WV2/oxsnQA0f2pm28hW2dROtfp7fOJIq9WSg/ZAY3tGT04dl03t1Ov13Xv3/apU5KA90NDQhksXF2RTO67rHpucKpXKctAeqK+3N3U7ZpqmHNROOHKt+OKlbNoDrbSse4Xs6p4eOaidx0+e3ojGZNMeaJlhJOI31w8OykHtfPj4aXpmTrZOAAqeO7tl8ybZ1M73Hz/H9h9oNpty0B5odNfOo4cnZFM7jtMYP3joT60mB+2Bhoc3RsIh2dSO67qTJ6bLX7/JQXuggYFALpP07LUVPL/w7HlRNu2BVnR3Z9NJv98vB7WTyxfSd+7Kpj2QYRjxW1HPvrY+23bwgke/P9vzNb9j+8jyrq63797LQeE4TmN27rS619Y/s5Runm6ebp5unm6ebp5unm6ebp5unm6ebp5unm6ebp5unm6ebp5unm6ebp5unm6ebp5unm6ebp5unm6ebp5unm6ebp5unm6ebp5unm6ebp5unm6ebp5unm5+kXXzfwcAqfp4lwKUiV0AAAAASUVORK5CYII=\"/></svg>"
+  },
+  {
+   "id": "seafile-cluster",
+   "path": "seafile-cluster",
+   "tree": "9b25ca0cebe539c82f8c76ec1380b307cdeb5edd",
+   "name": "Seafile Pro Cluster",
+   "description": "Seafile Pro is an enterprise, high-performance open-source file sync and share platform with built-in collaboration, version control, encryption, and team libraries. This Timoni module deploys Seafile Pro 14.0 in cluster mode on Kubernetes, aligned with the upstream haiwen/seafile-helm-chart 14.0 cluster chart, complete with bundled MariaDB and Valkey/Redis backing services and optional Gateway API routing.",
+   "version": "14.0",
+   "website": "https://www.seafile.com/",
+   "source": "https://github.com/haiwen/seafile-helm-chart",
+   "categories": [
+    "Document Management"
+   ],
+   "parts": [
+    {
+     "name": "Seafile Frontend",
+     "what": "Cluster frontend Deployment serving the web UI, API, and reverse-proxying Seahub on container port 80, with a wait-for-deps initContainer ensuring MariaDB and Redis are reachable before startup."
+    },
+    {
+     "name": "Seafile Backend",
+     "what": "Dedicated single-replica cluster backend Deployment handling background jobs and cluster management tasks."
+    },
+    {
+     "name": "MariaDB Database",
+     "what": "Optional bundled MariaDB StatefulSet (docker.io/library/mariadb:12.3) with 8Gi persistent storage and health probes, automatically wired to SEAFILE_MYSQL_DB_HOST when enabled."
+    },
+    {
+     "name": "Valkey / Redis Cache",
+     "what": "Optional bundled Valkey StatefulSet (docker.io/valkey/valkey:9.2) with 1Gi AOF persistent storage and health probes, automatically wired as Seafile 14.0's default CACHE_PROVIDER: \"redis\"."
+    },
+    {
+     "name": "Shared Data PVC",
+     "what": "PersistentVolumeClaim (10Gi) mounted at /shared for Seafile cluster configuration and disk-backed file storage (when SEAF_SERVER_STORAGE_TYPE is \"disk\")."
+    },
+    {
+     "name": "ConfigMap & Secret",
+     "what": "Environment configuration and credentials (supports existingSecret.name for externally managed or ESO-synced Secrets)."
+    },
+    {
+     "name": "Kubernetes Services",
+     "what": "ClusterIP Services exposing the Seafile frontend (80), MariaDB (3306), and Valkey/Redis (6379)."
+    },
+    {
+     "name": "Gateway API HTTPRoute",
+     "what": "Optional gateway.networking.k8s.io/v1 HTTPRoute for external HTTP/HTTPS exposure."
+    }
+   ],
+   "needs": [
+    "Kubernetes cluster v1.20+ (recommended v1.30+)",
+    "Timoni CLI v0.17+ installed locally",
+    "Optional: Gateway API CRDs if httpRoute.enabled is true",
+    "Optional: External MariaDB, Redis, S3 object storage, or SeaSearch/Elasticsearch instances for multi-node production deployments"
+   ],
+   "knownPasswords": true,
+   "images": [
+    "seafileltd/seafile-pro-mc"
+   ],
+   "logo": "<svg xmlns=\"http://www.w3.org/2000/svg\" xml:space=\"preserve\" viewBox=\"0 91.1 511.9 330\"><linearGradient id=\"a\" x1=\"-50.565\" x2=\"-48.43\" y1=\"653.193\" y2=\"653.193\" gradientTransform=\"matrix(0 154.4688 154.4688 0 -100641.89 7901.833)\" gradientUnits=\"userSpaceOnUse\"><stop offset=\"0\" style=\"stop-color:#fad956\"/><stop offset=\"1\" style=\"stop-color:#ffa10f\"/></linearGradient><path d=\"M0 235.2c0-8.5 6.9-15.4 15.5-15.4 4.1 0 7.7 1.6 10.5 4.2-.1-1.4-.2-2.7-.2-4.1 0-28.5 23.1-51.6 51.6-51.6 7.4 0 14.4 1.5 20.8 4.4-.1-1.5-.2-2.9-.2-4.3 0-42.7 34.6-77.3 77.3-77.3 42.4 0 76.8 34.2 77.3 76.5-14 12.3-25.1 27.8-32.3 45.3-13.8-8.6-30.1-13.8-47.6-13.8-36 0-67 20.4-81.5 51.3H15.5c-8.6 0-15.5-6.7-15.5-15.2M407.1 189c-19.1-19.1-45.5-31-74.7-31-53.3 0-97.4 39.4-104.6 90.8-13.1-17.5-34.1-28.9-57.7-28.9-39.9 0-72.2 32.4-72.2 72.2 0 11.6 2.8 22.5 7.6 32.3-25.1 5.1-43.7 24.5-43.7 47.7 0 27.1 25.4 49 56.7 49 13.8 0 26.5-4.3 36.4-11.4l116-114.1c12.8-11.8 29.9-18.9 48.6-18.9 39.2 0 71.1 31.3 72.2 70.2 0 0 0-.1-.1-.1.6 11.5-5.4 23.1-16.4 29.5-15.5 8.9-34.8 4.2-43.3-10.5-8.5-14.8-2.9-33.9 12.5-42.8 3.6-2.1 7.4-3.4 11.2-4.1-3.3-.7-6.8-1-10.3-1-28.4 0-51.6 23.1-51.6 51.6s23.1 51.6 51.6 51.6c1.2 0 2.5-.1 3.8-.2l-.1-.2 1.5-.2h101.2v.4c31-1.4 60.2-29.9 60.2-64.6 0-35.6-30.4-64.6-66-64.6h-.2c-5.8 10.3-12.8 16.3-20.7 22.7 8.3-15.1 13.1-32.4 13.1-50.8 0-29.2-11.9-55.5-31-74.6\" style=\"fill:url(#a)\"/></svg>"
   },
   {
    "id": "semaphore",
    "path": "semaphore",
+   "tree": "79eda19b3889aefe733ff5619bd0249fbbd04ca8",
    "name": "Semaphore",
    "description": "Semaphore is a modern, open source alternative to Ansible Tower. It is a self-hosted web-based solution that allows you to create and manage Ansible projects, playbooks, and roles, while also providing a web interface for running and monitoring Ansible tasks.",
    "version": "2.19.17",
@@ -4217,6 +4345,7 @@
   {
    "id": "shlink-backend",
    "path": "shlink-backend",
+   "tree": "36f299ee6348e3336d8ebe19b2b3514564079d2e",
    "name": "Shlink",
    "description": "Shlink is an open-source, self-hosted URL shortener that lets you shorten URLs, track comprehensive visit analytics, generate customizable QR codes, and manage multi-domain redirects via a rich REST API and web interface.",
    "version": "5.1.8",
@@ -4281,11 +4410,12 @@
     "shlinkio/shlink",
     "shlinkio/shlink-web-client"
    ],
-   "logo": null
+   "logo": "<svg xmlns=\"http://www.w3.org/2000/svg\" xml:space=\"preserve\" id=\"Layer_1\" x=\"0\" y=\"0\" version=\"1.1\" viewBox=\"0 0 512 512\"><style>.st0{fill:#4696e5}</style><path d=\"M2.5 73.3C-4.6 34.8 30.6-3.3 69.5.2c36.8 1.2 66.2 38.4 59.3 74.5 17.7 17.4 34.8 35.4 52.9 52.4 11.4-24.7 22.9-49.4 34.6-73.9 7.1-14 26.1-19.5 39.5-11.3 8.8 6.4 15.9 14.6 23.5 22.4 9.9 10.8 9.2 28.5-1 38.8-57.8 57.9-115.7 115.7-173.5 173.5-10.5 10.5-28.8 10.8-39.6.6-7.3-7.6-15.6-14.4-21.7-23-8.2-13.4-2.6-32.4 11.4-39.5 24.5-11.7 49.2-23.2 73.9-34.6-16.9-18.1-35-35.2-52.4-52.9-34 6.4-69.9-19.3-73.9-53.9m198.2 126.8c22-21.7 60.8-22 82.9-.4 19.8 19.5 39.5 39.1 58.9 59 23.6 25.2 18.5 69.6-9.9 89.1-6.5-6.6-13.4-13-19.5-20 17.2-9.7 22.5-35 9.3-50.1-16.3-16.9-33.1-33.1-49.5-49.8-7.4-7.8-15.8-16.1-27.1-16.6-23.7-3.1-44.6 23.8-34.8 45.9 7.2 14.4 21.5 23.5 31.8 35.7-3.5 10.6-6 21.7-5.8 33-13.9-13.3-27.4-27-40.8-40.8-22-23.5-19.7-64 4.5-85\" class=\"st0\"/><path d=\"M275.6 364.8c-23.6-25.2-18.5-69.6 9.9-89.1 6.5 6.6 13.4 13 19.6 19.9-17.2 9.7-22.5 35-9.3 50.1 16.3 16.9 33.1 33.1 49.5 49.8 7.4 7.8 15.8 16.1 27.2 16.6 23.7 3.2 44.6-23.8 34.8-45.9-7.2-14.5-21.5-23.5-31.8-35.7 3.5-10.6 6-21.7 5.8-33 13.9 13.3 27.4 27 40.8 40.8 21.7 23.5 19.4 64-4.7 85-21.9 21.7-60.7 22-82.9.4-19.7-19.4-39.5-39-58.9-58.9m161.8 56.5c10.8-10.7 21.3-21.6 32.3-32 10.1 10.1 22.1 19.9 25.4 34.5 5.8 26 10 52.4 15.1 78.6 1.4 5.8-4.7 11.1-10.3 9.3-27-5.6-54.4-9.3-81-16.1-13.1-4.2-21.8-15.4-31.2-24.6 10.7-10.7 21.4-21.5 32.2-32 11.3 14.6 32.4-6.6 17.5-17.7\" class=\"st0\"/></svg>"
   },
   {
    "id": "siyuan",
    "path": "siyuan",
+   "tree": "30fcde6dbf0e314db692135645c0d0e9fe0c8b2f",
    "name": "SiYuan",
    "description": "SiYuan is a privacy-first, local-first personal knowledge management system with fine-grained block-level refactoring and Markdown WYSIWYG editing.",
    "version": "3.8.8",
@@ -4347,6 +4477,7 @@
   {
    "id": "snipeit",
    "path": "snipeit",
+   "tree": "2c98b9c24dd62fd31ed7a7eee0cc466cbcf311c7",
    "name": "Snipe-IT",
    "description": "Snipe-IT is an open-source, web-based IT asset management system designed for tracking computer hardware, software licenses, accessories, and consumables. Built on Laravel and PHP, Snipe-IT features QR and barcode label generation, employee check-in and check-out workflows, automated email alerts for expiring warranties and licenses, audit logging, and reporting tools.",
    "version": "8.8.3",
@@ -4403,6 +4534,7 @@
   {
    "id": "sonarqube",
    "path": "sonarqube",
+   "tree": "60dcdbea8e65fbb6b6d4e506dd04165179e93d99",
    "name": "SonarQube",
    "description": "SonarQube is an open-source static code analysis platform developed by SonarSource. It provides continuous inspection of code quality and security across multiple programming languages to detect bugs, code smells, and security vulnerabilities, enforcing Quality Gates across continuous integration and deployment pipelines.",
    "version": "26.9.0.129388-community",
@@ -4467,6 +4599,7 @@
   {
    "id": "strapi",
    "path": "strapi",
+   "tree": "91a281788ba4319a8311abc50220546031349840",
    "name": "Strapi",
    "description": "Strapi is an open-source headless CMS (Content Management System) built on Node.js. It provides developers and content teams with customizable REST and GraphQL APIs, an intuitive administrative panel, role-based access control (RBAC), and flexible content-type modeling for multi-channel content delivery.",
    "version": "5.52.1",
@@ -4527,6 +4660,7 @@
   {
    "id": "traccar",
    "path": "traccar",
+   "tree": "08b70399162e5db4b32f9e22cd0b41551466f3a4",
    "name": "Traccar",
    "description": "Traccar is an open-source modern GPS tracking platform that supports more than 2,000 GPS tracking device protocols and models. It provides real-time device location tracking, historical trajectory playback, geofencing, multi-channel alerts (SMS, email, push notifications), comprehensive trip reports, and a responsive web and mobile management interface. It enables fleet managers, logistics operators, and individuals to monitor vehicles and personal tracking assets securely and efficiently.",
    "version": "6.17",
@@ -4571,6 +4705,7 @@
   {
    "id": "transmute",
    "path": "transmute",
+   "tree": "19d8ee92716a9564bd44fb97973f707ed49d0f7d",
    "name": "Transmute",
    "description": "Transmute is a self-hosted, open-source file conversion platform for transcoding and transforming video, audio, documents, and media files. It provides a unified web interface with durable local SQLite storage, configurable worker concurrency, JWT authentication, and optional OpenID Connect (OIDC) Single Sign-On.",
    "version": "2.1.1",
@@ -4620,6 +4755,7 @@
   {
    "id": "tududi",
    "path": "tududi",
+   "tree": "b4118c1cfa40fb9f766c7e2fa7e6e13a6f3f6baa",
    "name": "tududi",
    "description": "tududi is a self-hosted web-based task, project, and personal productivity management application. It allows users to organize their life and projects with a clear, hierarchical structure (areas, projects, tasks, notes, and tags) and smart recurring tasks while keeping data private.",
    "version": "1.9.5",
@@ -4668,11 +4804,12 @@
    "images": [
     "chrisvel/tududi"
    ],
-   "logo": null
+   "logo": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\" data-selfhst=\"tududi\"><path d=\"m228.7 183.4c1.7 27.9-16.7 45.9-43.9 46.1-48.4.2-113.1-.8-163.1.2C7.2 230-2.4 217.4 1 203.5c5.8-23.6 17.5-57.7 38.5-90.6 10-9.3 25.9-11.2 37.1-3.2l2.6 1.9c8.2 5.9 11.8 17.2 11.3 26.6-.2 1.7-.3 3.5-.3 5.3 0 29.5 23.9 53.4 53.4 53.4S197 173 197 143.5s-22-52.8-51.4-52.8c-2.6 0-6.9-.2-9.7-.1-10.1 0-21.1-5-26.3-14l-1.6-2.8c-6.9-11.9-4.2-26.7 5.7-35.5 31.8-20.6 63.5-31.5 86.6-36.8 18.1-4.2 30.1 5.1 30.1 18.4zM19.3 282.3c-13.4.1-22.5 12.2-18.2 30.3 5.5 23.1 16.7 54.7 37.6 86.3 8.9 9.8 23.7 12.3 35.5 5.4l2.8-1.6c8.9-5.3 13.8-16.3 13.8-26.4-.1-2.8 0-7.1 0-9.7-.2-29.5 22.8-51.6 52.3-51.9s53.6 23.5 53.8 52.9c.2 29.5-23.5 53.6-52.9 53.8-1.8 0-3.6-.1-5.3-.2-9.4-.5-20.7 3.2-26.5 11.5l-1.8 2.6c-8 11.3-5.9 27.2 3.5 37.1 33.1 20.8 67.3 32.1 91 37.8 14 3.3 26.5-6.4 26-20.8-1.5-50-.9-114.7-1.6-163.1-.4-27.2-18.5-45.5-46.4-43.6zm262.6 209.8c0 13.4 12.1 22.6 30.2 18.3 23.1-5.4 54.8-16.4 86.5-37.2 9.8-8.8 12.4-23.6 5.5-35.5l-1.6-2.8c-5.2-9-16.3-13.9-26.4-13.9-2.8.1-7.1-.1-9.7-.1-29.5.1-51.5-23-51.6-52.5s23.7-53.5 53.2-53.6 53.5 23.7 53.6 53.2c0 1.8-.1 3.6-.2 5.3-.5 9.4 3.1 20.7 11.4 26.6l2.6 1.9c11.3 8 27.2 6 37.1-3.3 20.9-33 32.4-67.2 38.1-90.8 3.4-14-6.3-26.5-20.7-26.1-50 1.3-114.7.5-163.1.9-27.2.2-45.6 18.4-43.8 46.2zm210.8-262.9c13.4-.1 22.5-12.2 18.2-30.3-5.6-23.1-16.7-54.7-37.6-86.3-8.9-9.8-23.7-12.3-35.5-5.3L435 109c-8.9 5.3-13.8 16.3-13.7 26.4.1 2.8 0 7.1 0 9.7.3 29.5-22.7 51.6-52.2 51.9s-53.6-23.4-53.9-52.9 23.4-53.6 52.9-53.9c1.8 0 3.6.1 5.3.2 9.4.5 20.6-3.2 26.5-11.5l1.8-2.6c8-11.3 5.8-27.2-3.5-37.1-33.1-20.8-67.3-32.1-91-37.7-14-3.3-26.5 6.4-26 20.8 1.5 50 1.1 114.7 1.7 163.1.4 27.2 18.6 45.5 46.5 43.5zM41.2 17.2C27.9 17.2 17 28 17 41.4s10.8 24.2 24.2 24.2 24.2-10.8 24.2-24.2-10.8-24.2-24.2-24.2m428.4 428.9c-13.4 0-24.2 10.8-24.2 24.2s10.8 24.2 24.2 24.2 24.2-10.8 24.2-24.2-10.8-24.2-24.2-24.2m-428.4 0c-13.4 0-24.2 10.8-24.2 24.2s10.8 24.2 24.2 24.2 24.2-10.8 24.2-24.2c.1-13.4-10.8-24.2-24.2-24.2M469.6 17.2c-13.4 0-24.2 10.8-24.2 24.2s10.8 24.2 24.2 24.2 24.2-10.8 24.2-24.2-10.8-24.2-24.2-24.2\"/></svg>"
   },
   {
    "id": "twenty-crm",
    "path": "twenty-crm-timoni/twenty-crm",
+   "tree": "85b6ea7ab46d9ac3858a00c577bb4e961e70d716",
    "name": "Twenty CRM",
    "description": "Twenty is an open-source CRM (Customer Relationship Management) designed as a modern, customizable alternative to Salesforce. It features visual pipeline tracking, contact and company relationship management, custom objects and fields, notes and task logging, role-based permissions, and bi-directional API integrations.",
    "version": "2.52.0",
@@ -4729,6 +4866,7 @@
   {
    "id": "typo3",
    "path": "typo3",
+   "tree": "43b3e1fd92c8be65c29ce107d3b7af2c8be1c085",
    "name": "TYPO3",
    "description": "TYPO3 is an enterprise-class, open-source Content Management System (CMS) written in PHP. Built for scalability, flexibility, and extensibility, it powers multi-language, multi-site digital experiences with advanced granular access permissions, decoupled architecture options, and an active global open-source community.",
    "version": "13.4",
@@ -4785,6 +4923,7 @@
   {
    "id": "umami",
    "path": "umami-timoni/umami-timoni",
+   "tree": "9f4c0f36c3f8d273ef40586afbfd817d731d597e",
    "name": "Umami",
    "description": "Umami is an open-source, privacy-preserving web analytics solution designed as an independent alternative to Google Analytics. It tracks page views, unique visitors, bounce rates, traffic sources, client devices, and custom event goals without collecting personal data, using cookies, or tracking users across websites, ensuring default compliance with GDPR, CCPA, and PECR.",
    "version": "3.4.1",
@@ -4832,11 +4971,12 @@
    "images": [
     "umami-software/umami"
    ],
-   "logo": null
+   "logo": "<svg xmlns=\"http://www.w3.org/2000/svg\" xml:space=\"preserve\" viewBox=\"0 0 20 20\"><circle cx=\"10\" cy=\"9.4\" r=\"8\" style=\"fill:none;stroke:#000;stroke-width:.9346;stroke-miterlimit:10\"/><path d=\"M19.3 7.2H.7c-.4 0-.7.3-.7.7v1.2c0 5.5 4.5 10 10 10 5.4 0 9.9-4.3 10-9.8V7.9c0-.4-.3-.7-.7-.7\"/></svg>"
   },
   {
    "id": "uptime-kuma",
    "path": "uptime-kuma",
+   "tree": "0a5d664f9f9d4c2b389578bd075954070c1a1aba",
    "name": "Uptime Kuma",
    "description": "Uptime Kuma is an open-source, self-hosted monitoring tool featuring HTTP(s), TCP, DNS, and Ping checks, status pages, certificate expiration alerts, extensive notification channels, and support for SQLite or MariaDB/MySQL backends.",
    "version": "2.5.8",
@@ -4910,6 +5050,7 @@
   {
    "id": "wallabag",
    "path": "wallabag",
+   "tree": "6ccae7f716aabcc27538c76f785285fe49c10803",
    "name": "Wallabag",
    "description": "Wallabag is an open-source, self-hosted read-it-later web application that allows users to save articles, blog posts, and web pages for offline reading. It extracts clean article content (removing advertisements and distracting layout elements), supports tagging, full-text search, annotations, RSS feeds, and multi-format exports (PDF, EPUB, MOBI), and integrates seamlessly with official browser extensions and mobile applications for iOS and Android.",
    "version": "2.6.14.1",
@@ -4966,11 +5107,12 @@
    "images": [
     "wallabag/wallabag"
    ],
-   "logo": null
+   "logo": "<svg xmlns=\"http://www.w3.org/2000/svg\" xml:space=\"preserve\" viewBox=\"0 0 512 512\"><path d=\"M257 150.4c6.1-3.8 39.1-21.3 92.4.7 54.8 22.6 88.8 3 93 .3-13.2-21.8-29-40.7-46.4-53.5 1.2-.3 2.3-.6 3.6-1 23.1-6.7 29-26.2 30.2-43 1.4-19 2.4-19.3 6.5-36.4 4-16.4-.5-19.7-4.5-16.4-2.2 1.8-21.3 6.2-32.6 15-18.3 14.3-29.5 41.4-34.7 56.4-.1.2-.8 2.3-1 3-2.4 5.7-7.1 5.7-7.1 5.7-2.3-.3-4.6-.4-6.9-.4-2.1 0-4.1.1-6.2.3h-.1c-6.1.9-9.4-6.5-10.1-8.3-7.1-20.3-26.1-60.4-69-71.2 0 0-7.8-6-5.4 4.1 2.3 9.6 6.9 19.4 5.9 33.5-.5 6.5-4.5 40 26.3 57.5 2.9 1.7 5.5 3 7.9 4.2-15.6 12.6-29.7 29.9-41.8 49.5m202.2 306.4c-37.7-23.4-50.4-31.6-49.6-40.5 0 0 0-1.5.4-3.7.9-4.7 3.8-12.8 13.1-17.5.3-.1.6-.3.8-.5 29.4-17.1 50.9-44.5 58.5-78.8-7.6 18.9-64.2 33.7-132.8 33.7s-125.2-14.7-132.8-33.7c1.7 7.7 4.1 15 7.1 22 2.6 14.4 6 48.2-10.2 77.8-14.3 26.1-84.9 61.6-189.7 41.2 0 0-4.2-2.9-5.5-.5-1.9 3.6 5.8 6.5 13.7 8.5 73 19.3 183.1 11.5 217.7-17 15.8-13 21.9-30.5 23.4-49.3 0 0 .4-4.9 6.6-1.2 1.8 1.1 8.1 5.2 9.2 9.9.9 6.7 1 14.9-2.5 20.6-4.9 8.2-5 9.4 1.5 14 4 2.8 20.3 14.8 42.9 28.4.1 0 .1.1.1.1 4.8 2.9 11.5 10 11.5 10 10.2 11.8 32.4 35.6 42.1 31.1 4.6-2.1-.2-11.6-.2-11.6s7.6 9.9 11.7 6.5c3.1-2.6-1.8-12.4-1.8-12.4s6.6 5.7 10.6 3.6c4.8-2.6-.7-17.7-38.6-40.7-37.9-23.1-48.2-26.6-49.1-36.9v-1.4c.3-2.3 1.6-7.1 7.1-6.6 8.2 1.3 16.7 2 25.3 2 9.9 0 19.6-.9 28.9-2.6 0 0 .5-.1.6-.1 1.1-.1 3.2-.1 3.2 2.6-.3 3.4-1.3 6.7-3.2 9.7-5.6 8.3-3.7 9.5 2.1 14.8 3.6 3.3 20 17.7 42.4 31.7l.1.1c4.8 2.9 13.1 10.8 13.1 10.8 9.3 9.4 26.4 25.3 35.8 24.3 6.3-.7 1.2-11.5 1.2-11.5s8 7.7 11.9 5.4c4.4-2.5-1.8-10.6-1.8-10.6s5.1 2.7 8.8 1.8c3.2-.9 4.1-10.1-33.6-33.5\"/><path d=\"M417 192.6c-4.5 0-8.3 1.4-11.2 4.1s-4.4 5.9-4.4 9.3v61.6c0 8.3-1.5 14.3-4.4 18.1-2.8 3.6-7.3 5.4-13.6 5.4-6.5 0-11-1.7-13.6-5.4-2.7-3.8-4.1-9.9-4.1-18.1v-61.8c0-4.2-1.9-7.7-5.6-10-4.9-3.1-9.9-4.2-15.8-2.2q-2.7.9-5.1 2.4c-1.7 1-3.1 2.3-4.2 3.8-1.2 1.7-1.9 3.5-1.9 5.4v62.5c0 8.3-1.4 14.4-4.1 18.1-2.6 3.6-7.1 5.4-13.6 5.4s-11-1.8-13.7-5.4c-2.8-3.8-4.2-9.9-4.2-18.1V206c0-3.5-1.5-6.6-4.4-9.3s-6.7-4.1-11.4-4.1c-4.8 0-8.8 1.3-11.8 4-3.1 2.7-4.7 5.9-4.7 9.4v60.6c0 7.6.7 14.8 2.2 21.4 1.5 6.7 4.1 12.7 7.8 17.6q5.55 7.5 15 11.7c6.2 2.7 13.9 4.1 22.9 4.1 9.4 0 17.3-1.7 23.4-5.2 5.1-2.9 9.5-6.7 12.9-11.3 3.3 4.6 7.6 8.4 12.6 11.3 6.1 3.4 14.1 5.2 23.8 5.2 9 0 16.7-1.4 22.8-4.1 6.1-2.8 11.1-6.7 14.8-11.7 3.7-4.9 6.3-10.9 7.8-17.6 1.5-6.6 2.2-13.8 2.2-21.4V206c0-3.5-1.5-6.6-4.5-9.4-2.8-2.6-6.9-4-11.9-4\"/></svg>"
   },
   {
    "id": "wordpress",
    "path": "wordpress",
+   "tree": "b0cd886d4626ca18e7650d8c753f082450ce764b",
    "name": "WordPress",
    "description": "WordPress is the world's most widely used open-source content management system (CMS) and publishing platform, built on PHP and MySQL. It powers blogs, business websites, e-commerce stores, and multisite networks with an extensive ecosystem of themes, plugins, REST APIs, and object caching integrations.",
    "version": "7.1.5",
@@ -5040,6 +5182,7 @@
   {
    "id": "xyops",
    "path": "xyops",
+   "tree": "2bcb013b08112ee4ba194f4f379136fb107825cc",
    "name": "xyOps",
    "description": "xyOps (the next-generation successor to Cronicle) is a self-hosted, open-source job scheduler, visual workflow automation, server monitoring, and incident response platform written in Node.js. It provides scheduled and event-driven job execution, branching/parallel workflows, real-time server metrics and alerts, tickets, built-in Cronicle data import, and lightweight satellite workers (xySat).",
    "version": "1.1.22",
@@ -5093,6 +5236,7 @@
   {
    "id": "zammad",
    "path": "zammad-timoni/zammad",
+   "tree": "97a929545125feaeb60ad4e8f4624267cec39b2b",
    "name": "Zammad",
    "description": "Zammad is a modern, open-source, web-based customer support and ticketing system designed for customer service teams, IT helpdesks, and enterprise service organizations. Built with Ruby on Rails and modern web standards, Zammad provides multi-channel customer communications (email, chat, telephone, social media, web forms), real-time ticket updates, full-text search across all interactions, customizable workflows, automated escalations, and strict data privacy compliance (GDPR-ready).",
    "version": "7.1",
@@ -5157,7 +5301,7 @@
    "images": [
     "zammad/zammad"
    ],
-   "logo": null
+   "logo": "<svg xmlns=\"http://www.w3.org/2000/svg\" xml:space=\"preserve\" id=\"Layer_1\" x=\"0\" y=\"0\" version=\"1.1\" viewBox=\"0 25.6 512 460.8\"><style>.st0{fill:#ca2317}.st0,.st2,.st7{fill-rule:evenodd;clip-rule:evenodd}.st2{fill:#e54011}.st7{fill:#009ec6}</style><g id=\"Page-1\"><g id=\"logo\"><g id=\"Shape\"><path d=\"m351 186 121.2-37.2-71.8 45.6z\" class=\"st0\"/><path d=\"m423.8 276.6-24.4-82.2 71.8-45.6-21.5 73.8z\" style=\"fill-rule:evenodd;clip-rule:evenodd;fill:#e84f83\" transform=\"translate(1)\"/><path d=\"m507.6 126.4-13.4 22.4-43.6 73.8 21.5-73.8z\" class=\"st0\"/><path d=\"m512 140.9-33.7 34.6 16-26.7zM358.3 163l99.1-9.9-68.9 21.2z\" class=\"st2\"/><path d=\"m362.1 219.1 38.4-24.7 24.4 82.2-12.9 26.2z\" class=\"st0\"/><path d=\"M303.8 316.7 285.5 93 411 302.8z\" style=\"fill-rule:evenodd;clip-rule:evenodd;fill:#b7dff2\" transform=\"translate(1)\"/><path d=\"m252.8 374 52-57.2 107.2-14z\" class=\"st2\"/><path d=\"M-1 486.4 251.8 374l52-57.2-82.5-8.4z\" style=\"fill-rule:evenodd;clip-rule:evenodd;fill:#ffce33\" transform=\"translate(1)\"/><path d=\"m8.6 394.6 129.9-19.8 40.4-32.5-19.8-8.7z\" style=\"fill-rule:evenodd;clip-rule:evenodd;fill:#d6b12d\" transform=\"translate(1)\"/><path d=\"m55.4 288.5 123.5 53.8 42.4-34z\" style=\"fill-rule:evenodd;clip-rule:evenodd;fill:#ffde85\" transform=\"translate(1)\"/><path d=\"m277.2 174.1-15.7 2.6-39.2 131.6 42.4-26.7z\" class=\"st7\"/><path d=\"m299.2 258.9-35.5 22.7L285.5 93z\" style=\"fill-rule:evenodd;clip-rule:evenodd;fill:#5eafce\" transform=\"translate(1)\"/><path d=\"m165.2 191.8 111-17.7 4.9-43.9z\" style=\"fill-rule:evenodd;clip-rule:evenodd;fill:#045972\" transform=\"translate(1)\"/><path d=\"m153.3 88.9 96.5 58.1 31.4-16.9.9-6.1z\" style=\"fill-rule:evenodd;clip-rule:evenodd;fill:#5a8591\" transform=\"translate(1)\"/><path d=\"M173.2 25.6 261 118l22.1 6.1 3.5-31.1z\" class=\"st7\"/><path d=\"m221.3 308.3 77.9-49.4 4.6 57.8z\" style=\"fill-rule:evenodd;clip-rule:evenodd;fill:#f39804\" transform=\"translate(1)\"/></g></g></g></svg>"
   }
  ]
 }

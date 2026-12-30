@@ -9,7 +9,6 @@
  */
 import { useCluster } from '@kinvolk/headlamp-plugin/lib/k8s';
 import React from 'react';
-import { APPS, CATALOG_DATE } from '../k8s/appCatalog';
 import {
   Chip,
   CLIP,
@@ -46,15 +45,16 @@ import {
   SORT_FIELDS,
   viewsOf,
 } from './marketplace/model';
+import { useCatalog } from './marketplace/useCatalog';
 import { useInstalled } from './marketplace/useInstalled';
 
-const CATEGORY_OPTIONS = categoryOptions(APPS);
-const DATE = new Date(CATALOG_DATE).toLocaleDateString('en-GB', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+const readable = (day: string) =>
+  new Date(day).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 
 export default function Marketplace() {
   const C = usePalette();
@@ -67,8 +67,10 @@ export default function Marketplace() {
   const [closed, setClosed] = React.useState<Record<string, boolean>>({});
   const panelViable = useSidePanelViable();
 
+  const { apps, updated, state: listState } = useCatalog();
+  const categories = React.useMemo(() => categoryOptions(apps), [apps]);
   const { workloads, error, loading } = useInstalled(cluster);
-  const views = React.useMemo(() => viewsOf(APPS, workloads), [workloads]);
+  const views = React.useMemo(() => viewsOf(apps, workloads), [apps, workloads]);
   const shown = React.useMemo(
     () => views.filter(v => matchesApp(v, { query: q, category, state })),
     [views, q, category, state]
@@ -179,7 +181,7 @@ export default function Marketplace() {
         C={C}
         value={category}
         onChange={setCategory}
-        options={CATEGORY_OPTIONS}
+        options={categories}
         label="Filter by category"
         icon={<FolderIcon size={14} stroke={C.textDim} />}
       />
@@ -205,8 +207,18 @@ export default function Marketplace() {
       title="SaaS Marketplace"
       summary={
         <span title={error ?? undefined}>
-          {APPS.length} apps packaged by EvoCloud · {loading && <Spinner size={11} />} {onCluster} ·
-          list from {DATE}
+          {apps.length} apps packaged by EvoCloud · {loading && <Spinner size={11} />} {onCluster} ·{' '}
+          {listState === 'asking' ? (
+            <>
+              <Spinner size={11} /> looking for newer apps
+            </>
+          ) : listState === 'latest' ? (
+            <span title={`The apps were last changed on ${readable(updated)}.`}>up to date</span>
+          ) : (
+            <span title="GitHub could not be reached, so there may be newer apps and versions.">
+              saved list from {readable(updated)}
+            </span>
+          )}
         </span>
       }
       actions={actions}

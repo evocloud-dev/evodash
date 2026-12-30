@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { APPS } from '../../k8s/appCatalog';
+import { listedApps, SHIPPED } from '../../k8s/appCatalog';
 import { Workload } from '../../k8s/workloads';
 import {
   AppFilter,
@@ -13,6 +13,7 @@ import {
 
 vi.mock('@kinvolk/headlamp-plugin/lib/ApiProxy', () => ({ request: vi.fn() }));
 
+const APPS = listedApps(SHIPPED.apps);
 const ghost: Workload = {
   kind: 'Deployment',
   namespace: 'web',
