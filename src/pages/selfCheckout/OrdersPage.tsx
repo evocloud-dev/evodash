@@ -14,9 +14,7 @@ import {
   DataTable,
   EvoPage,
   fuzzyMatchAny,
-  GhostButton,
   KeyValue,
-  Loading,
   Mono,
   Pill,
   SearchBox,
@@ -29,9 +27,9 @@ import { MiddlewareForm } from '../middleware/MiddlewareForm';
 import { MiddlewarePanel } from '../middleware/MiddlewarePanel';
 import { InstallProgram } from '../paas/InstallProgram';
 import { Programs } from '../paas/usePrograms';
-import { explain, Note } from './parts';
-import { ProductCard } from './ProductCard';
-import { ProductGroup } from './products';
+import { explain, MissingOrder, Note, SideButton } from './parts';
+import { ProductCard, ProductMark } from './ProductCard';
+import { iconOf, ProductGroup } from './products';
 
 /** What the side panel shows. A new one starts with what has to be done first. */
 type Open = { view: 'new'; kind: Kind } | { view: 'order' | 'edit'; key: string };
@@ -81,6 +79,8 @@ export function OrdersPage({
   const cluster = useCluster() ?? '';
   const { programs, around, orders, loading, unreadable } = here;
   const [open, setOpen] = React.useState<Open | null>(null);
+  /** The order last shown, to tell one that is gone from one that is not there yet. */
+  const seen = React.useRef<string | null>(null);
   /** Forms being filled in: by card for a new one, by order for a change. */
   const [drafts, setDrafts] = React.useState<Record<string, Form>>({});
   const [search, setSearch] = React.useState('');
@@ -154,9 +154,9 @@ export function OrdersPage({
       summary={group.what}
       actions={
         orders.length > 0 && (
-          <GhostButton C={C} onClick={showOrders}>
+          <SideButton C={C} onClick={showOrders}>
             View Your Orders ({orders.length})
-          </GhostButton>
+          </SideButton>
         )
       }
     >
@@ -249,12 +249,14 @@ export function OrdersPage({
   }
 
   function panel() {
+    let productId: string | undefined;
     let title = '';
     let subtitle: string | undefined;
     let content: React.ReactNode = null;
 
     if (open?.view === 'new') {
       const { kind } = open;
+      productId = kind.id;
       const obstacle = obstacleTo(kind);
       if (obstacle) {
         title = obstacle.title;
@@ -281,11 +283,15 @@ export function OrdersPage({
       }
     } else if (open) {
       const order = orders.find(o => o.key === open.key);
+      if (order) {
+        seen.current = order.key;
+      }
       title = order ? (open.view === 'edit' ? `Change ${order.name}` : order.name) : 'Your order';
       subtitle = order?.kind.name;
+      productId = order?.kind.id;
       content = !order ? (
         // One just ordered is not in the watched list for a moment.
-        <Loading C={C}>Looking for it. If you just ordered it, it shows here in a moment.</Loading>
+        <MissingOrder C={C} openKey={open.key} seen={seen.current} />
       ) : open.view === 'edit' ? (
         form(order.kind, order.key, order)
       ) : (
@@ -302,7 +308,14 @@ export function OrdersPage({
       );
     }
     return (
-      <SidePanel C={C} open={!!open} title={title} subtitle={subtitle} onClose={close}>
+      <SidePanel
+        C={C}
+        open={!!open}
+        icon={productId && <ProductMark C={C} icon={iconOf(group, productId)} size={34} />}
+        title={title}
+        subtitle={subtitle}
+        onClose={close}
+      >
         <div style={{ padding: '18px' }}>{content}</div>
       </SidePanel>
     );

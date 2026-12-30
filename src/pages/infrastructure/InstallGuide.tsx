@@ -5,8 +5,7 @@ import { ReadyState, readyTone } from '../../k8s/conditions';
 import { EvoCloudPalette } from '../../palette';
 import { Code, Loading, Pill } from '../../ui/chrome';
 import { CommandBox } from '../compliance/shared';
-import { MainButton, Note, StepNumber } from '../selfCheckout/parts';
-import { TextButton } from './inputs';
+import { MainButton, Note, SideButton, StepNumber } from '../selfCheckout/parts';
 import { Programs } from './useCloudSetup';
 
 const STATE: Record<ProgramState, { label: string; tone: ReadyState }> = {
@@ -170,7 +169,7 @@ export function InstallGuide({
           This puts {missing.map(p => `${p.name} ${p.version}`).join(' and ')} on {where}.{' '}
           {missing.length > 1 ? 'They get' : 'It gets'} full control of this cluster, which{' '}
           {missing.length > 1 ? 'they need' : 'it needs'} to work.
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginTop: '10px' }}>
+          <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
             <MainButton
               C={C}
               onClick={() => {
@@ -180,9 +179,9 @@ export function InstallGuide({
             >
               Yes, install
             </MainButton>
-            <TextButton C={C} onClick={() => setIsAsking(false)}>
+            <SideButton C={C} onClick={() => setIsAsking(false)}>
               Cancel
-            </TextButton>
+            </SideButton>
           </div>
         </Note>
       );

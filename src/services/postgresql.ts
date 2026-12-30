@@ -62,7 +62,6 @@ export const postgresql: Service = {
         { value: '1', label: 'One', detail: 'To try things out.' },
         { value: '3', label: 'Three', detail: 'Another takes over if one fails.' },
       ],
-      cards: true,
       editable: true,
     },
     sizeField(SIZES),

@@ -2,6 +2,7 @@
 import React from 'react';
 import { longestName } from '../../clouds/form';
 import { Form, Provider, Resource } from '../../clouds/types';
+import { Account } from '../../k8s/cloudKeys';
 import { change, Modules, Order, orderOf, place } from '../../k8s/orders';
 import { EvoCloudPalette } from '../../palette';
 import { OrderSheet } from '../selfCheckout/OrderSheet';
@@ -10,25 +11,30 @@ import { useMay } from './useMay';
 export function OrderForm({
   C,
   provider,
+  account,
   resource,
   modules,
   orders,
   form,
   editing,
   onChange,
+  onChanged,
   onDone,
   onOrderOther,
 }: {
   C: EvoCloudPalette;
   provider: Provider;
+  account: Pick<Account, 'id' | 'label'>;
   resource: Resource;
   modules: Modules;
-  /** Everything ordered on this cloud. */
+  /** Everything ordered on this account. */
   orders: Order[];
   form: Form;
   /** The order being changed. */
   editing?: Order;
   onChange: (patch: Form) => void;
+  /** With the order as it is after a change. */
+  onChanged?: (json: any) => void;
   onDone: (key: string) => void;
   onOrderOther: (resource: string) => void;
 }) {
@@ -36,7 +42,7 @@ export function OrderForm({
     <OrderSheet
       C={C}
       asks={resource}
-      longest={longestName(provider, resource)}
+      longest={longestName(provider, resource, account.id)}
       form={form}
       context={{
         before: editing?.form ?? null,
@@ -48,7 +54,10 @@ export function OrderForm({
       notes={
         editing
           ? ['Nothing changes until somebody approves it. The thing may restart then.']
-          : resource.beforeApproving(form)
+          : [
+              `This goes to “${account.label}” at ${provider.name}.`,
+              ...resource.beforeApproving(form),
+            ]
       }
       footer="Nothing is created or charged until somebody approves it."
       aside={
@@ -61,14 +70,14 @@ export function OrderForm({
           Prices at {provider.name} ↗
         </a>
       }
-      objects={() => [orderOf(provider, resource, form, modules, null)]}
+      objects={() => [orderOf(provider, resource, form, modules, null, account.id)]}
       onChange={onChange}
       onSubmit={async () => {
         if (editing) {
-          await change(editing, form);
+          onChanged?.(await change(editing, form));
           onDone(editing.key);
         } else {
-          onDone(await place(provider, resource, form, modules));
+          onDone(await place(provider, resource, form, modules, account.id));
         }
       }}
       picking={{ provider, orders, onOrderOther }}

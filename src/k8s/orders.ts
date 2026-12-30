@@ -16,6 +16,10 @@
  * The answers to the form are kept with the order, to show and to change it.
  * They are believed only while they still give the values the order holds.
  *
+ * A cloud can have several accounts, each with its key in a Secret of its own.
+ * Which one an order is on is told by the Secret it runs with, and never changes:
+ * with another key the controller would lose what it made.
+ *
  * An order that fails is tried `ATTEMPTS` times and then left alone, until
  * somebody retries it. The controller counts, in `status.reconciliationFailures`,
  * and starts over whenever the order is changed.
@@ -23,7 +27,7 @@
 import { patch, post, put, remove, request } from '@kinvolk/headlamp-plugin/lib/ApiProxy';
 import { makeCustomResourceClass } from '@kinvolk/headlamp-plugin/lib/lib/k8s/crd';
 import { PROVIDERS } from '../clouds';
-import { factsOf, orderName } from '../clouds/form';
+import { accountIn, factsOf, orderName, secretOf } from '../clouds/form';
 import { Form, Provider, RefField, Resource, Result } from '../clouds/types';
 import { readiness, ReadyState } from './conditions';
 
@@ -65,9 +69,10 @@ export function orderOf(
   resource: Resource,
   form: Form,
   modules: Modules,
-  orderedBy: string | null
+  orderedBy: string | null,
+  account = ''
 ) {
-  const name = orderName(provider, resource, form.name);
+  const name = orderName(provider, resource, form.name, account);
   return {
     apiVersion: `${GROUP}/v1alpha2`,
     kind: 'Terraform',
@@ -94,7 +99,7 @@ export function orderOf(
       remediation: { retries: ATTEMPTS },
       destroyResourcesOnDeletion: true,
       writeOutputsToSecret: { name: `${name}-outputs` },
-      runnerPodTemplate: { spec: provider.key.runner(provider.key.secret) },
+      runnerPodTemplate: { spec: provider.key.runner(secretOf(provider, account)) },
     },
   };
 }
@@ -119,6 +124,8 @@ export interface Order {
   /** What was ordered, as the person named it. */
   title: string;
   provider: Provider;
+  /** The id of the account it is on. */
+  account: string;
   resource: Resource;
   /** Null when the order was changed somewhere else, so the answers no longer hold. */
   form: Form | null;
@@ -249,6 +256,31 @@ function answersOf(json: any, resource: Resource): Form | null {
   }
 }
 
+/** The account whose key an order runs with. */
+function accountOf(json: any, provider: Provider): string {
+  const { envFrom = [], env = [] } = json.spec?.runnerPodTemplate?.spec ?? {};
+  const names = [
+    ...envFrom.map((e: any) => e.secretRef?.name),
+    ...env.map((e: any) => e.valueFrom?.secretKeyRef?.name),
+  ];
+  return names.map(name => name && accountIn(provider, name)).find(Boolean) ?? '';
+}
+
+/**
+ * What the cluster answered to a change, in place of the older one in the list.
+ * The list learns of it later, and until then it would still ask for a yes that
+ * was given.
+ */
+export const newestOf = (listed: any[], written: any[]): any[] =>
+  listed.map(
+    json =>
+      written.find(
+        ({ metadata }) =>
+          metadata.uid === json.metadata.uid &&
+          Number(metadata.resourceVersion) > Number(json.metadata.resourceVersion)
+      ) ?? json
+  );
+
 export function ordersOf(terraforms: any[], providers: Provider[] = PROVIDERS): Order[] {
   return terraforms
     .flatMap(json => {
@@ -259,13 +291,15 @@ export function ordersOf(terraforms: any[], providers: Provider[] = PROVIDERS): 
         return [];
       }
       const form = answersOf(json, resource);
+      const account = accountOf(json, provider);
       return [
         {
           key: `${namespace}/${name}`,
           name,
           namespace,
-          title: String(name).replace(orderName(provider, resource, ''), ''),
+          title: String(name).replace(orderName(provider, resource, '', account), ''),
           provider,
+          account,
           resource,
           form,
           facts: form ? factsOf(resource, form) : [],
@@ -357,9 +391,10 @@ export async function place(
   provider: Provider,
   resource: Resource,
   form: Form,
-  modules: Modules
+  modules: Modules,
+  account = ''
 ): Promise<string> {
-  const order = orderOf(provider, resource, form, modules, await whoAmI());
+  const order = orderOf(provider, resource, form, modules, await whoAmI(), account);
   await post(pathOf(modules.namespace), order);
   return `${modules.namespace}/${order.metadata.name}`;
 }
@@ -370,7 +405,7 @@ export async function place(
  * An order changed in the meantime would have a plan of the same name. The
  * version sent along makes the cluster refuse the approval then.
  */
-export const approve = async (order: Order): Promise<unknown> =>
+export const approve = async (order: Order): Promise<any> =>
   patch(pathOf(order.namespace, order.name), {
     metadata: {
       resourceVersion: order.json.metadata.resourceVersion,
@@ -395,7 +430,7 @@ const freshStart = ({ json, lock }: Order) => ({
 });
 
 /** Try a failed order again. One that was approved needs no new yes: it is the same order. */
-export const retry = (order: Order): Promise<unknown> =>
+export const retry = (order: Order): Promise<any> =>
   patch(pathOf(order.namespace, order.name), {
     metadata: { resourceVersion: order.json.metadata.resourceVersion },
     spec: freshStart(order),
@@ -426,7 +461,7 @@ export async function lastFailure(order: Order): Promise<string | null> {
  * Written whole rather than patched: a patch would leave behind the values that
  * the new answers no longer give.
  */
-export function change(order: Order, form: Form): Promise<unknown> {
+export function change(order: Order, form: Form): Promise<any> {
   const { json, resource } = order;
   const values = resource.values(form);
   const annotations = { ...json.metadata.annotations };

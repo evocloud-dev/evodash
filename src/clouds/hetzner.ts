@@ -1,5 +1,5 @@
 /** Hetzner Cloud: hcloud-provider-modules in the modules repository. */
-import { HETZNER } from './logos';
+import { HETZNER, ROCKY, UBUNTU } from './logos';
 import { parseRange, privateRangeProblem, writeRange } from './ranges';
 import {
   addressInside,
@@ -12,7 +12,7 @@ import {
   subnetNumber,
   wholeNumber,
 } from './shared';
-import { Choice, Form, KeyRefused, Provider, RefField, Resource, Rule } from './types';
+import { Choice, Family, Form, KeyRefused, Provider, RefField, Resource, Rule } from './types';
 
 const API = 'https://api.hetzner.cloud/v1';
 
@@ -30,11 +30,24 @@ const SIZES: Choice[] = [
   { value: 'cx53', label: 'Extra large', detail: '16 CPUs, 32 GB memory, 320 GB disk' },
 ];
 
-const SYSTEMS: Choice[] = [
-  { value: 'ubuntu-26.04', label: 'Ubuntu 26.04' },
-  { value: 'ubuntu-24.04', label: 'Ubuntu 24.04' },
-  { value: 'rocky-10', label: 'Rocky Linux 10' },
-  { value: 'rocky-8', label: 'Rocky Linux 8' },
+/** Newest first: a card starts at its first version. */
+const SYSTEMS: Family[] = [
+  {
+    name: 'Ubuntu',
+    logo: UBUNTU,
+    choices: [
+      { value: 'ubuntu-26.04', label: 'Ubuntu 26.04' },
+      { value: 'ubuntu-24.04', label: 'Ubuntu 24.04' },
+    ],
+  },
+  {
+    name: 'Rocky Linux',
+    logo: ROCKY,
+    choices: [
+      { value: 'rocky-10', label: 'Rocky Linux 10' },
+      { value: 'rocky-8', label: 'Rocky Linux 8' },
+    ],
+  },
 ];
 
 /** What the module's own guide builds, so image and cluster are of one version. */
@@ -82,6 +95,14 @@ const routerOf = (form: Form) => {
 
 const isOpen = (form: Form) => form.job === 'gateway' || !!form.open;
 
+const isViaGateway = (form: Form) => !isOpen(form) && !!form.internet;
+
+/**
+ * The module sets up a gateway, and what goes through one, with programs only Rocky
+ * Linux has: iptables-services, dnf and NetworkManager.
+ */
+const needsRocky = (form: Form) => form.job === 'gateway' || isViaGateway(form);
+
 const resources: Resource[] = [
   {
     id: 'ssh-key',
@@ -128,17 +149,23 @@ const resources: Resource[] = [
     module: 'hcloud_network_subnet',
     fields: [
       network,
-      { type: 'choice', key: 'size', label: 'Size', choices: SUBNET_SIZES, start: '24' },
+      {
+        type: 'choice',
+        key: 'size',
+        label: 'Size',
+        choices: SUBNET_SIZES,
+        start: '24',
+      },
       subnetNumber(1),
       {
         type: 'choice',
         key: 'zone',
         label: 'Part of the world',
         choices: [
-          { value: 'eu-central', label: 'Europe (Helsinki, Falkenstein, Nuremberg)' },
-          { value: 'us-east', label: 'United States, east (Ashburn)' },
-          { value: 'us-west', label: 'United States, west (Hillsboro)' },
-          { value: 'ap-southeast', label: 'Asia (Singapore)' },
+          { value: 'eu-central', label: 'Europe', detail: 'Helsinki, Falkenstein, Nuremberg' },
+          { value: 'us-east', label: 'United States, east', detail: 'Ashburn' },
+          { value: 'us-west', label: 'United States, west', detail: 'Hillsboro' },
+          { value: 'ap-southeast', label: 'Asia', detail: 'Singapore' },
         ],
         hint: 'Only servers there can join it. The servers you can order here are in Europe.',
       },
@@ -172,13 +199,26 @@ const resources: Resource[] = [
         key: 'size',
         label: 'Size',
         choices: SIZES,
-        cards: true,
         editable: true,
         hint: 'You can scale up your virtual machine later, but not scale down.',
         problem: growsOnly,
       },
       { type: 'choice', key: 'location', label: 'Location', choices: LOCATIONS },
-      { type: 'choice', key: 'system', label: 'Operating System', choices: SYSTEMS },
+      {
+        type: 'choice',
+        key: 'system',
+        label: 'Operating System',
+        choices: SYSTEMS.flatMap(s => s.choices),
+        families: SYSTEMS,
+        hint: form =>
+          needsRocky(form)
+            ? 'Internet gateways, and servers that use one, need Rocky Linux.'
+            : null,
+        problem: (value, form) =>
+          needsRocky(form) && !value.startsWith('rocky-')
+            ? 'Pick Rocky Linux. Internet gateways, and servers that use one, do not work on Ubuntu.'
+            : null,
+      },
       { ...network, hint: 'The virtual machine will be created on a subnet.' },
       {
         type: 'ref',
@@ -201,14 +241,18 @@ const resources: Resource[] = [
         key: 'job',
         label: 'Server Type',
         choices: [
-          { value: 'server',label: 'Standard Server', detail: 'A virtual server for running applications, services, and workload.' },
+          {
+            value: 'server',
+            label: 'Standard Server',
+            detail: 'A virtual server for running applications, services, and workload.',
+          },
           {
             value: 'gateway',
             label: 'Internet Gateway Server',
-            detail: 'A virtual server that routes internet traffic for resources within your private network.',
+            detail:
+              'A virtual server that routes internet traffic for resources within your private network.',
           },
         ],
-        cards: true,
       },
       {
         type: 'switch',
@@ -238,7 +282,7 @@ const resources: Resource[] = [
     ],
     values: form => {
       const gateway = form.job === 'gateway';
-      const viaGateway = !isOpen(form) && !!form.internet;
+      const viaGateway = isViaGateway(form);
       return {
         hcloud_servers: {
           [form.name]: {
@@ -264,7 +308,9 @@ const resources: Resource[] = [
     beforeApproving: form => [
       'Hetzner charges for this server even when it’s powered off. Delete it when you no longer need it to avoid further charges.',
       ...(isOpen(form)
-        ? ['This server will be exposed to the internet without firewall protection. Order a firewall to help prevent unauthorized access.']
+        ? [
+            'This server will be exposed to the internet without firewall protection. Order a firewall to help prevent unauthorized access.',
+          ]
         : []),
     ],
     beforeDeleting: 'This server and all data stored on it will be permanently deleted.',
@@ -302,7 +348,6 @@ const resources: Resource[] = [
         label: 'Size',
         choices: SIZES,
         start: 'cx33',
-        cards: true,
         editable: true,
         hint: 'Kubernetes requires approximately 2 GB of memory.',
         problem: growsOnly,
@@ -363,8 +408,12 @@ const resources: Resource[] = [
         },
       },
     }),
-    beforeApproving: form => ['Hetzner provides firewalls at no additional cost.', ...riskyRules(form.rules)],
-    beforeDeleting: 'Deleting this firewall will remove its protection from all associated servers, potentially exposing them to unrestricted access.',
+    beforeApproving: form => [
+      'Hetzner provides firewalls at no additional cost.',
+      ...riskyRules(form.rules),
+    ],
+    beforeDeleting:
+      'Deleting this firewall will remove its protection from all associated servers, potentially exposing them to unrestricted access.',
     results: [{ label: 'Number', output: 'security_group_ids' }],
   },
   {
@@ -409,7 +458,9 @@ const resources: Resource[] = [
         editable: true,
         hint: 'You can increase the volume size later.',
         problem: (value, _form, { before }) =>
-          before && Number(value) < Number(before.size) ? 'You can only increase the volume size, not shrink it.' : null,
+          before && Number(value) < Number(before.size)
+            ? 'You can only increase the volume size, not shrink it.'
+            : null,
       },
     ],
     values: form => ({
@@ -422,7 +473,9 @@ const resources: Resource[] = [
         },
       },
     }),
-    beforeApproving: () => ['Hetzner charges for disk storage based on its size until the disk is deleted.'],
+    beforeApproving: () => [
+      'Hetzner charges for disk storage based on its size until the disk is deleted.',
+    ],
     beforeDeleting: 'This volume and all data stored on it will be permanently deleted.',
   },
   {
@@ -456,7 +509,8 @@ const resources: Resource[] = [
       nat_host_ip: form.gateway.trim(),
     }),
     beforeApproving: () => ['Hetzner provides routes at no additional cost.'],
-    beforeDeleting: 'Private servers that depend on this route will lose internet access if you delete it.',
+    beforeDeleting:
+      'Private servers that depend on this route will lose internet access if you delete it.',
   },
   {
     id: 'image',
@@ -481,7 +535,8 @@ const resources: Resource[] = [
     beforeApproving: () => [
       'Building a cluster image takes approximately 5 minutes on a small Hetzner server. The server remains powered off after the build and continues to incur charges until you delete the order.',
     ],
-    beforeDeleting: 'Deleting this cluster image order prevents you from creating new clusters from the image. Existing clusters will continue to run.',
+    beforeDeleting:
+      'Deleting this cluster image order prevents you from creating new clusters from the image. Existing clusters will continue to run.',
     outlived: true,
     results: [{ label: 'Number', output: 'talos_ami_id' }],
   },

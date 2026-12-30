@@ -1,36 +1,16 @@
 /**
  * The apps EvoCloud packages, and which of them this cluster already runs.
  *
- * The list is evocloud-saas, written into the plugin by scripts/app-catalog.mjs.
- * That file says why it is shipped rather than fetched.
+ * The list is evocloud-saas. One comes with the plugin, written into it by
+ * scripts/app-catalog.mjs, and liveCatalog.ts looks for what changed since.
  *
  * What is running is recognised by image, not by how it was installed: the page
  * is there to answer "do we have this already?", and an app put there with Helm
  * or by hand is as much there as one from the catalog.
  */
-import catalog from '../data/evocloudApps.json';
+import shipped from '../data/evocloudApps.json';
+import { Catalog, CatalogApp } from './appCatalogRead';
 import { Workload } from './workloads';
-
-export interface CatalogApp {
-  id: string;
-  /** Its folder in evocloud-saas. */
-  path: string;
-  name: string;
-  description: string;
-  version: string | null;
-  website: string | null;
-  source: string | null;
-  categories: string[];
-  /** What gets installed: the app, its database, its storage. */
-  parts: { name: string; what: string }[];
-  needs: string[];
-  /** Its default settings carry passwords anyone can read. */
-  knownPasswords: boolean;
-  /** Images only this app runs, without registry or tag: `library/ghost`. */
-  images: string[];
-  /** SVG source. */
-  logo: string | null;
-}
 
 /** Somewhere an app was found running. */
 export interface Installed {
@@ -39,10 +19,22 @@ export interface Installed {
   version: string | null;
 }
 
-export const APPS: CatalogApp[] = catalog.apps;
+export type { CatalogApp };
 
-/** The day evocloud-saas was last changed when the list was made. */
-export const CATALOG_DATE: string = catalog.updated;
+/** The list that came with the plugin. */
+export const SHIPPED: Catalog = shipped;
+
+/** In order, and each with only the images that tell it apart. */
+export function listedApps(apps: CatalogApp[]): CatalogApp[] {
+  // An image two apps run cannot say which of them is there.
+  const uses = new Map<string, number>();
+  for (const image of apps.flatMap(app => app.images)) {
+    uses.set(image, (uses.get(image) ?? 0) + 1);
+  }
+  return apps
+    .map(app => ({ ...app, images: app.images.filter(image => uses.get(image) === 1) }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+}
 
 const REPO = 'https://github.com/evocloud-dev/evocloud-saas';
 

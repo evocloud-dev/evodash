@@ -31,7 +31,6 @@ export const sizeField = (sizes: Size[]): ChoiceField => ({
   label: 'Size of each copy',
   choices: sizes.map(({ value, label, detail }) => ({ value, label, detail })),
   start: sizes[0].value,
-  cards: true,
   editable: true,
 });
 

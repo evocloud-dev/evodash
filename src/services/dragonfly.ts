@@ -53,7 +53,6 @@ export const dragonfly: Service = {
         { value: '1', label: 'One', detail: 'To try things out.' },
         { value: '2', label: 'Two', detail: 'The other takes over if one fails.' },
       ],
-      cards: true,
       editable: true,
     },
     {

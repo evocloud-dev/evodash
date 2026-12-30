@@ -11,8 +11,8 @@ import { Context, Field, Form } from '../../clouds/types';
 import { EvoCloudPalette } from '../../palette';
 import { KeyValues, MONO } from '../../ui/chrome';
 import { FieldInput, Picking } from '../infrastructure/FieldInput';
-import { Input, Labelled, smallText, TextButton } from '../infrastructure/inputs';
-import { explain, MainButton, Note } from './parts';
+import { Input, Labelled, smallText } from '../infrastructure/inputs';
+import { explain, MainButton, Note, SideButton, Unfold } from './parts';
 
 export function OrderSheet({
   C,
@@ -210,11 +210,13 @@ export function OrderSheet({
         {missing.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
             <span style={{ fontSize: '12.5px', fontWeight: 600 }}>Still needed</span>
-            {missing.map(key => (
-              <TextButton key={key} C={C} onClick={() => goTo(key)}>
-                {labels[key]}
-              </TextButton>
-            ))}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+              {missing.map(key => (
+                <SideButton key={key} C={C} onClick={() => goTo(key)}>
+                  {labels[key]}
+                </SideButton>
+              ))}
+            </div>
           </div>
         )}
 
@@ -237,7 +239,7 @@ export function OrderSheet({
 
         {missing.length === 0 && !before && (
           <details style={{ fontSize: '12.5px', color: C.textMuted }}>
-            <summary style={{ cursor: 'pointer' }}>See it as YAML</summary>
+            <Unfold C={C}>See it as YAML</Unfold>
             <pre
               style={{
                 margin: '8px 0 0',

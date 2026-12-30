@@ -3,10 +3,10 @@ import yaml from 'js-yaml';
 import React from 'react';
 import { deleteService, ServiceOrder, whyWaiting } from '../../k8s/serviceOrders';
 import { EvoCloudPalette } from '../../palette';
-import { GhostButton, KeyValues } from '../../ui/chrome';
+import { KeyValues } from '../../ui/chrome';
 import { DatabaseDetail } from '../databases/DatabaseDetail';
 import { ConfirmDelete } from '../selfCheckout/ConfirmDelete';
-import { CodeBox, Note } from '../selfCheckout/parts';
+import { CodeBox, Note, SideButton } from '../selfCheckout/parts';
 import { useMayService } from './useMayService';
 
 const EVERY = 5000;
@@ -111,9 +111,9 @@ export function ServicePanel({
       )}
       {!isGoing && mayChange && (
         <div style={{ marginTop: '18px' }}>
-          <GhostButton C={C} onClick={onEdit}>
+          <SideButton C={C} does="edit" onClick={onEdit}>
             Edit
-          </GhostButton>
+          </SideButton>
         </div>
       )}
       {!isGoing && mayDelete && (

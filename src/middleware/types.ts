@@ -23,6 +23,8 @@ export interface Around {
 
 export interface Asked {
   fields: Field[];
+  /** Questions that depend on what was picked. They come last. */
+  more?: (form: Form) => Field[];
   /** What to know before ordering, or before changing one. */
   notes: (form: Form) => string[];
 }

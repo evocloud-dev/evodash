@@ -104,7 +104,6 @@ export const clickhouse: Service = {
         { value: '1', label: 'One', detail: 'To try things out.' },
         { value: '2', label: 'Two', detail: 'Keeps going if one fails.' },
       ],
-      cards: true,
       hint: form =>
         form.copies === '2'
           ? 'Make your tables “ReplicatedMergeTree”. Only those are on both. Cannot be changed later.'

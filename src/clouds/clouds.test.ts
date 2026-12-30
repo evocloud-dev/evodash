@@ -1,6 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { signedHeaders } from './awsSign';
-import { blankForm, factsOf, longestName, orderName, problemsOf } from './form';
+import {
+  accountId,
+  accountIn,
+  blankForm,
+  factsOf,
+  longestName,
+  orderName,
+  problemsOf,
+  secretOf,
+} from './form';
 import { readKeyFile } from './google';
 import { PROVIDERS } from './index';
 import { KINDS } from './kinds';
@@ -159,6 +168,18 @@ describe('a server', () => {
       vpc_gateway_ip: '10.0.0.1',
     });
     expect(server({ internet: true, open: true })).not.toHaveProperty('vpc_gateway_ip');
+  });
+
+  it('runs Rocky Linux where the internet gateway comes in', () => {
+    const system = (answers: Form) => problems('hetzner/server', answers).system;
+    for (const answers of [{ job: 'gateway' }, { internet: true }]) {
+      expect(system({ ...answers, system: 'ubuntu-26.04' })).toMatch(/Rocky/);
+      expect(system({ ...answers, system: 'rocky-10' })).toBeUndefined();
+      expect(system({ ...answers, system: 'rocky-8' })).toBeUndefined();
+    }
+    // With an address of its own it does not go through the gateway.
+    expect(system({ internet: true, open: true, system: 'ubuntu-26.04' })).toBeUndefined();
+    expect(system({ system: 'ubuntu-26.04' })).toBeUndefined();
   });
 
   it('can be the way out for the others', () => {
@@ -378,5 +399,39 @@ describe('checking a key', () => {
       expect(readKeyFile('{"type":"authorized_user"}')).toBeNull();
       expect(readKeyFile('not json')).toBeNull();
     });
+  });
+});
+
+describe('an account', () => {
+  it('has a plain, short name in the cluster', () => {
+    expect(accountId('Work', [])).toBe('work');
+    expect(accountId(' Société Générale ', [])).toBe('societe-gene');
+    expect(accountId('My -- AWS!', [])).toBe('my-aws');
+    expect(accountId('日本', [])).toBe('account');
+  });
+
+  it('never has the name of another', () => {
+    expect(accountId('Work', ['work'])).toBe('work-2');
+    expect(accountId('work', ['work', 'work-2'])).toBe('work-3');
+    expect(accountId('a long client one', ['a-long-clien'])).toBe('a-long-cli-2');
+    expect(accountId('a long cl ient', ['a-long-cl-ie'])).toBe('a-long-cl-2');
+  });
+
+  it.each(PROVIDERS)('is found by its Secret: $id', provider => {
+    ['', 'work', 'work-2'].forEach(id =>
+      expect(accountIn(provider, secretOf(provider, id))).toBe(id)
+    );
+    expect(accountIn(provider, 'something-else')).toBeNull();
+  });
+
+  it('leaves room for a name, and for the pod named after the order', () => {
+    PROVIDERS.forEach(provider =>
+      provider.resources.forEach(resource => {
+        const longest = longestName(provider, resource, 'twelve-chars');
+        expect(longest).toBeGreaterThanOrEqual(12);
+        const name = orderName(provider, resource, 'x'.repeat(longest), 'twelve-chars');
+        expect(`${name}-tf-runner`.length).toBeLessThanOrEqual(63);
+      })
+    );
   });
 });

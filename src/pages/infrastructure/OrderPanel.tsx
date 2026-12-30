@@ -15,10 +15,10 @@ import {
   retry,
 } from '../../k8s/orders';
 import { EvoCloudPalette } from '../../palette';
-import { Code, CopyButton, GhostButton, KeyValues, Loading, MONO, Pill } from '../../ui/chrome';
+import { Code, CopyButton, KeyValues, Loading, MONO, Pill } from '../../ui/chrome';
 import { download } from '../../ui/listView';
 import { ConfirmDelete } from '../selfCheckout/ConfirmDelete';
-import { explain, MainButton, Note } from '../selfCheckout/parts';
+import { explain, MainButton, Note, SideButton, Unfold } from '../selfCheckout/parts';
 import { useMay } from './useMay';
 
 /** Something is being done about it, without anybody having to. */
@@ -26,7 +26,8 @@ export const isMoving = ({ state }: Order) => state === 'working' || state === '
 
 const NEXT: Record<Order['state'], string> = {
   approval: 'Administrator approval is required before provisioning can begin.',
-  working: 'Provisioning is in progress. This may take a few minutes. The page will refresh automatically.',
+  working:
+    'Provisioning is in progress. This may take a few minutes. The page will refresh automatically.',
   ready: 'Your resource is available for use.',
   failed: 'The resource could not be created or updated.',
   removing: 'Deleting… Your resource is being removed.',
@@ -53,17 +54,23 @@ function afterFailure({ failures, limit, stopped, exists }: Order): string {
 export function OrderPanel({
   C,
   order,
+  account,
   users,
   connected,
+  onChanged,
   onEdit,
   onDeleted,
 }: {
   C: EvoCloudPalette;
   order: Order;
+  /** What the account it is on is called. */
+  account: string;
   /** Orders that were made from this one. */
   users: Order[];
-  /** The cloud still has its key, without which nothing can be deleted there. */
+  /** The account still has its key, without which nothing can be deleted there. */
   connected: boolean;
+  /** With the order as it is after an approval or a retry. */
+  onChanged: (json: any) => void;
   onEdit: () => void;
   onDeleted: () => void;
 }) {
@@ -87,11 +94,17 @@ export function OrderPanel({
       </div>
 
       {order.state === 'approval' && (
-        // Keyed on the version, so a changed order starts with a fresh button.
-        <Approval C={C} order={order} key={order.json.metadata.resourceVersion} />
+        // A changed order starts with a fresh button. One the controller only noted
+        // something on does not.
+        <Approval
+          C={C}
+          order={order}
+          onChanged={onChanged}
+          key={`${order.json.metadata.generation} ${order.plan}`}
+        />
       )}
       {order.state === 'failed' || order.lock ? (
-        <Failure C={C} order={order} />
+        <Failure C={C} order={order} onChanged={onChanged} />
       ) : (
         order.message && (
           <div style={{ marginTop: '14px' }}>
@@ -118,6 +131,7 @@ export function OrderPanel({
         C={C}
         rows={[
           { k: 'Cloud', v: provider.name },
+          { k: 'Account', v: account },
           ...order.facts,
           ...(order.purpose ? [{ k: 'Note', v: order.purpose }] : []),
           ...(order.orderedBy ? [{ k: 'Ordered by', v: order.orderedBy }] : []),
@@ -128,16 +142,23 @@ export function OrderPanel({
       {!order.form && <Text C={C}>{JSON.stringify(order.json.spec?.values ?? null, null, 2)}</Text>}
       {order.form && order.state !== 'removing' && mayChange && (
         <div style={{ marginTop: '14px' }}>
-          <GhostButton C={C} onClick={onEdit}>
+          <SideButton C={C} does="edit" onClick={onEdit}>
             Edit
-          </GhostButton>
+          </SideButton>
         </div>
       )}
 
       {order.state !== 'removing' && (
         <>
           <h3 style={heading}>{order.untouched ? 'Cancel or Reject Order' : 'Delete'}</h3>
-          <Delete C={C} order={order} users={users} connected={connected} onDeleted={onDeleted} />
+          <Delete
+            C={C}
+            order={order}
+            account={account}
+            users={users}
+            connected={connected}
+            onDeleted={onDeleted}
+          />
         </>
       )}
     </div>
@@ -164,30 +185,27 @@ const Text = ({ C, children }: { C: EvoCloudPalette; children: string }) => (
   </pre>
 );
 
-function Approval({ C, order }: { C: EvoCloudPalette; order: Order }) {
+function Approval({
+  C,
+  order,
+  onChanged,
+}: {
+  C: EvoCloudPalette;
+  order: Order;
+  onChanged: (json: any) => void;
+}) {
   const allowed = useMay('patch', order.namespace);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  /** Undefined until it was looked for; null when there is none to show. */
-  const [plan, setPlan] = React.useState<string | null | undefined>(undefined);
-
-  React.useEffect(() => {
-    let cancelled = false;
-    planText(order).then(text => !cancelled && setPlan(text));
-    return () => {
-      cancelled = true;
-    };
-  }, [order.key]);
-
   const yes = async () => {
     setBusy(true);
     setError(null);
     try {
-      await approve(order);
+      onChanged(await approve(order));
     } catch (err) {
       setError(explain(err));
-      setBusy(false);
     }
+    setBusy(false);
   };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '14px' }}>
@@ -205,13 +223,7 @@ function Approval({ C, order }: { C: EvoCloudPalette; order: Order }) {
           </ul>
         </Note>
       )}
-      {plan === undefined && <Loading C={C}>Reading what will be done</Loading>}
-      {plan && (
-        <details style={{ fontSize: '12.5px', color: C.textMuted }}>
-          <summary style={{ cursor: 'pointer' }}>See exactly what will be done</summary>
-          <Text C={C}>{plan}</Text>
-        </details>
-      )}
+      <Plan C={C} order={order} />
       {error && (
         <Note C={C} bad>
           {error}
@@ -228,8 +240,52 @@ function Approval({ C, order }: { C: EvoCloudPalette; order: Order }) {
   );
 }
 
+/** Read when somebody opens it: something loading above would look like the order's state. */
+function Plan({ C, order }: { C: EvoCloudPalette; order: Order }) {
+  const [isOpen, setIsOpen] = React.useState(false);
+  /** Undefined until it was looked for; null when there is none to show. */
+  const [plan, setPlan] = React.useState<string | null | undefined>(undefined);
+
+  React.useEffect(() => {
+    if (!isOpen) {
+      return undefined;
+    }
+    let cancelled = false;
+    planText(order).then(text => !cancelled && setPlan(text));
+    return () => {
+      cancelled = true;
+    };
+  }, [order.key, isOpen]);
+
+  return (
+    <details
+      style={{ fontSize: '12.5px', color: C.textMuted }}
+      onToggle={e => setIsOpen(e.currentTarget.open)}
+    >
+      <Unfold C={C}>See exactly what will be done</Unfold>
+      <div style={{ marginTop: '10px' }}>
+        {plan === undefined ? (
+          <Loading C={C}>Reading it</Loading>
+        ) : plan === null ? (
+          'It could not be read. You may not be allowed to, or it is not there yet.'
+        ) : (
+          <Text C={C}>{plan}</Text>
+        )}
+      </div>
+    </details>
+  );
+}
+
 /** Why it failed, and the button that tries it again. */
-function Failure({ C, order }: { C: EvoCloudPalette; order: Order }) {
+function Failure({
+  C,
+  order,
+  onChanged,
+}: {
+  C: EvoCloudPalette;
+  order: Order;
+  onChanged: (json: any) => void;
+}) {
   const allowed = useMay('patch', order.namespace);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -253,11 +309,11 @@ function Failure({ C, order }: { C: EvoCloudPalette; order: Order }) {
     setBusy(true);
     setError(null);
     try {
-      await retry(order);
+      onChanged(await retry(order));
     } catch (err) {
       setError(explain(err));
-      setBusy(false);
     }
+    setBusy(false);
   };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '14px' }}>
@@ -277,7 +333,7 @@ function Failure({ C, order }: { C: EvoCloudPalette; order: Order }) {
       )}
       {order.lock && order.message && (
         <details style={{ fontSize: '12.5px', color: C.textMuted }}>
-          <summary style={{ cursor: 'pointer' }}>See the exact error</summary>
+          <Unfold C={C}>See the exact error</Unfold>
           <Text C={C}>{order.message}</Text>
         </details>
       )}
@@ -402,12 +458,14 @@ function FileButton({ C, order, result }: { C: EvoCloudPalette; order: Order; re
 function Delete({
   C,
   order,
+  account,
   users,
   connected,
   onDeleted,
 }: {
   C: EvoCloudPalette;
   order: Order;
+  account: string;
   users: Order[];
   connected: boolean;
   onDeleted: () => void;
@@ -427,7 +485,8 @@ function Delete({
   if (!order.untouched && !connected) {
     return (
       <p style={words}>
-        {provider.name} is not connected, so this cannot be deleted there. Connect it again first.
+        “{account}” at {provider.name} is not connected any more, so this cannot be deleted there.
+        Connect it again first.
       </p>
     );
   }

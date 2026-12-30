@@ -2,8 +2,8 @@
 import React from 'react';
 import { Provider, Step } from '../../clouds/types';
 import { EvoCloudPalette } from '../../palette';
-import { CheckIcon, ChevronIcon, Code, CopyButton, GhostButton } from '../../ui/chrome';
-import { StepNumber } from '../selfCheckout/parts';
+import { CheckIcon, ChevronIcon, Code, CopyButton } from '../../ui/chrome';
+import { SideButton, StepNumber } from '../selfCheckout/parts';
 import { Guide, GuideMove } from './keyGuide';
 
 const plainButton: React.CSSProperties = {
@@ -113,7 +113,7 @@ export function KeySteps({
                 <StepText C={C} step={step}>
                   {i < steps.length - 1 && (
                     <div style={{ marginTop: '8px' }}>
-                      <GhostButton
+                      <SideButton
                         C={C}
                         onClick={() => {
                           goTo.current = true;
@@ -121,7 +121,7 @@ export function KeySteps({
                         }}
                       >
                         Done, next step
-                      </GhostButton>
+                      </SideButton>
                     </div>
                   )}
                 </StepText>

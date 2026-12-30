@@ -1,8 +1,59 @@
 /** Small pieces the form and the order panel share. */
 import React from 'react';
 import { EvoCloudPalette } from '../../palette';
-import { CopyButton, MONO, Spinner } from '../../ui/chrome';
+import { CopyButton, Loading, MONO, Spinner } from '../../ui/chrome';
 import { ON_GOLD } from '../../ui/listView';
+
+/** What a button does to something that is there: blue changes it, gold takes it away. */
+type Does = 'edit' | 'delete';
+
+const fillOf = (C: EvoCloudPalette, does?: Does) =>
+  does === 'edit'
+    ? { background: C.brand, border: `1px solid ${C.brand}`, color: '#FFFFFF' }
+    : does === 'delete'
+    ? { background: C.goldFill, border: `1px solid ${C.goldFill}`, color: ON_GOLD }
+    : { background: C.controlActive, border: `1px solid ${C.borderHover}`, color: C.text };
+
+/** How a lesser button looks, also for what only looks like one. */
+export const buttonLook = (C: EvoCloudPalette, does?: Does): React.CSSProperties => ({
+  ...fillOf(C, does),
+  boxSizing: 'border-box',
+  // Not as wide as the column it is in.
+  width: 'fit-content',
+  minHeight: '32px',
+  padding: '6px 13px',
+  borderRadius: '8px',
+  fontFamily: 'inherit',
+  fontSize: '12.5px',
+  fontWeight: 600,
+  lineHeight: 1.4,
+  textAlign: 'left',
+  cursor: 'pointer',
+});
+
+/** Any button besides the one main thing to do. */
+export const SideButton = ({
+  C,
+  onClick,
+  does,
+  children,
+}: {
+  C: EvoCloudPalette;
+  onClick: () => void;
+  does?: Does;
+  children: React.ReactNode;
+}) => (
+  <button type="button" className="evo-button" onClick={onClick} style={buttonLook(C, does)}>
+    {children}
+  </button>
+);
+
+/** A button that unfolds what is below it. The arrow is the browser's own. */
+export const Unfold = ({ C, children }: { C: EvoCloudPalette; children: React.ReactNode }) => (
+  <summary className="evo-button" style={{ ...buttonLook(C), listStylePosition: 'inside' }}>
+    {children}
+  </summary>
+);
 
 export function MainButton({
   C,
@@ -22,6 +73,7 @@ export function MainButton({
   return (
     <button
       type={onClick ? 'button' : 'submit'}
+      className={busy || disabled ? undefined : 'evo-button'}
       onClick={onClick}
       disabled={busy || disabled}
       aria-busy={busy}
@@ -46,6 +98,40 @@ export function MainButton({
       {busy && <Spinner size={14} />}
       {children}
     </button>
+  );
+}
+
+/** How long something just ordered may take to show up, in milliseconds. */
+const PATIENCE = 20000;
+
+/** In place of an order that is not in the list: not yet, or not any more. */
+export function MissingOrder({
+  C,
+  openKey,
+  seen,
+}: {
+  C: EvoCloudPalette;
+  openKey: string;
+  /** The last order that was shown. */
+  seen: string | null;
+}) {
+  const [isLate, setIsLate] = React.useState(false);
+  React.useEffect(() => {
+    setIsLate(false);
+    const timer = setTimeout(() => setIsLate(true), PATIENCE);
+    return () => clearTimeout(timer);
+  }, [openKey]);
+  if (seen === openKey) {
+    return <Note C={C}>This was deleted. You can close this panel.</Note>;
+  }
+  return isLate ? (
+    <Note C={C}>
+      It is not on this cluster. It may have been deleted. You can close this panel.
+    </Note>
+  ) : (
+    <Loading C={C}>
+      Looking for your order. If you just placed it, it should appear here shortly.
+    </Loading>
   );
 }
 

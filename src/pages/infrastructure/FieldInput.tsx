@@ -5,13 +5,14 @@ import { Field, Form, Provider, RefField, Rule } from '../../clouds/types';
 import { Order, takeFrom } from '../../k8s/orders';
 import { EvoCloudPalette } from '../../palette';
 import { ICON_BUTTON, isForbidden, Loading } from '../../ui/chrome';
-import { Note } from '../selfCheckout/parts';
-import { ChoiceCards, Input, Labelled, Select, smallText, TextButton } from './inputs';
+import { Note, SideButton } from '../selfCheckout/parts';
+import { FamilyCards, Input, Labelled, Select, smallText } from './inputs';
+import { LookupInput } from './LookupInput';
 
 /** What a question answered with something else on the same cloud needs. */
 export interface Picking {
   provider: Provider;
-  /** Everything ordered on this cloud, to pick from. */
+  /** Everything ordered on the same account, to pick from. */
   orders: Order[];
   /** Open the form of another kind of thing, for a list with nothing in it. */
   onOrderOther: (resource: string) => void;
@@ -26,6 +27,9 @@ interface Props {
   onLeave: () => void;
   picking?: Picking;
 }
+
+/** About how many letters fit in a dropdown. */
+const LINE = 60;
 
 export function FieldInput(props: Props) {
   const { C, field, form, problem, onChange, onLeave } = props;
@@ -55,27 +59,53 @@ export function FieldInput(props: Props) {
           )}
         </div>
       );
-    case 'choice':
-      return (
-        <Labelled {...label} group={field.cards}>
-          {field.cards ? (
-            <ChoiceCards C={C} id={id} value={value} choices={field.choices} onChange={onChange} />
-          ) : (
-            <Select
+    case 'choice': {
+      if (field.families) {
+        return (
+          <Labelled {...label} group>
+            <FamilyCards
               C={C}
               id={id}
               value={value}
-              bad={!!problem}
-              choices={field.choices}
+              families={field.families}
               onChange={onChange}
             />
-          )}
+          </Labelled>
+        );
+      }
+      // Explanations too long for a line of the dropdown go under it, for the one picked.
+      const fits = field.choices.every(c => c.label.length + (c.detail?.length ?? 0) <= LINE);
+      const detail = !fits && field.choices.find(c => c.value === value)?.detail;
+      return (
+        <Labelled {...label} hint={[detail, hint].filter(Boolean).join(' ')}>
+          <Select
+            C={C}
+            id={id}
+            value={value}
+            bad={!!problem}
+            choices={fits ? field.choices : field.choices.map(c => ({ ...c, detail: undefined }))}
+            onChange={onChange}
+          />
         </Labelled>
       );
+    }
     case 'ref':
       return (
         <Labelled {...label}>
           {props.picking && <RefInput {...props} {...props.picking} field={field} id={id} />}
+        </Labelled>
+      );
+    case 'lookup':
+      return (
+        <Labelled {...label} group>
+          <LookupInput
+            C={C}
+            id={id}
+            field={field}
+            value={value ?? null}
+            bad={!!problem}
+            onChange={onChange}
+          />
         </Labelled>
       );
     case 'rules':
@@ -199,9 +229,7 @@ function RefInput({
             label: o.state === 'ready' ? o.title : `${o.title} (${o.label.toLowerCase()})`,
             disabled: o.state !== 'ready',
           })),
-          ...(field.byHand === false
-            ? []
-            : [{ value: BY_HAND, label: 'Use an existing' }]),
+          ...(field.byHand === false ? [] : [{ value: BY_HAND, label: 'Use an existing' }]),
         ]}
       />
       {reading && (
@@ -210,9 +238,9 @@ function RefInput({
         </Loading>
       )}
       {choices.length === 0 && !byHand && (
-        <TextButton C={C} onClick={() => onOrderOther(field.resource)}>
+        <SideButton C={C} onClick={() => onOrderOther(field.resource)}>
           Order a new: {resource.name} →
-        </TextButton>
+        </SideButton>
       )}
       {error && (
         <span role="alert" style={{ ...smallText(C), color: C.danger }}>
@@ -334,11 +362,11 @@ function RulesInput({
           )}
         </div>
       ))}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
         {USUAL.map(({ label, rules: added }) => (
-          <TextButton key={label} C={C} onClick={() => onChange([...rules, ...added])}>
+          <SideButton key={label} C={C} onClick={() => onChange([...rules, ...added])}>
             + {label}
-          </TextButton>
+          </SideButton>
         ))}
       </div>
     </div>

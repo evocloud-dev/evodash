@@ -9,8 +9,7 @@ import { SERVICES } from '../../services';
 import { ServiceProgram } from '../../services/types';
 import { Code, Loading } from '../../ui/chrome';
 import { CommandBox } from '../compliance/shared';
-import { TextButton } from '../infrastructure/inputs';
-import { MainButton, Note } from '../selfCheckout/parts';
+import { MainButton, Note, SideButton, Unfold } from '../selfCheckout/parts';
 import { Programs } from './usePrograms';
 
 // Via the namespace, not `lib/lib/router` — see the note in ui/chrome.tsx.
@@ -94,7 +93,7 @@ export function InstallProgram({
       {action()}
       {!isBusy && (
         <details style={{ color: C.textMuted }}>
-          <summary style={{ cursor: 'pointer' }}>Install it by hand instead</summary>
+          <Unfold C={C}>Install it by hand instead</Unfold>
           <div style={{ display: 'grid', gap: '8px', marginTop: '8px' }}>
             {charts.map(chart => (
               <CommandBox key={chart.name} C={C} command={commandOf(chart)} label={chart.name} />
@@ -166,7 +165,7 @@ export function InstallProgram({
               {brought?.program.name} comes with it, so you can order {brought?.name} as well.
             </>
           )}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginTop: '10px' }}>
+          <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
             <MainButton
               C={C}
               onClick={() => {
@@ -176,9 +175,9 @@ export function InstallProgram({
             >
               Yes, install
             </MainButton>
-            <TextButton C={C} onClick={() => setIsAsking(false)}>
+            <SideButton C={C} onClick={() => setIsAsking(false)}>
               Cancel
-            </TextButton>
+            </SideButton>
           </div>
         </Note>
       );

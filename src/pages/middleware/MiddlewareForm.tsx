@@ -70,7 +70,10 @@ export function MiddlewareForm({
   return (
     <OrderSheet
       C={C}
-      asks={{ ...asked, nameHint: kind.nameHint }}
+      asks={{
+        fields: [...asked.fields, ...(asked.more?.(form) ?? [])],
+        nameHint: kind.nameHint,
+      }}
       longest={kind.longest}
       form={form}
       context={{
