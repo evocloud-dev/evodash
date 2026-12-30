@@ -142,7 +142,7 @@ export function OrderPanel({
       {!order.form && <Text C={C}>{JSON.stringify(order.json.spec?.values ?? null, null, 2)}</Text>}
       {order.form && order.state !== 'removing' && mayChange && (
         <div style={{ marginTop: '14px' }}>
-          <SideButton C={C} onClick={onEdit}>
+          <SideButton C={C} does="edit" onClick={onEdit}>
             Edit
           </SideButton>
         </div>

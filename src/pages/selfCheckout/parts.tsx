@@ -4,22 +4,25 @@ import { EvoCloudPalette } from '../../palette';
 import { CopyButton, Loading, MONO, Spinner } from '../../ui/chrome';
 import { ON_GOLD } from '../../ui/listView';
 
-/** White on it reads well in both themes, which on the palette's own red it does not. */
-const DANGER_FILL = '#C93A3A';
+/** What a button does to something that is there: blue changes it, gold takes it away. */
+type Does = 'edit' | 'delete';
+
+const fillOf = (C: EvoCloudPalette, does?: Does) =>
+  does === 'edit'
+    ? { background: C.brand, border: `1px solid ${C.brand}`, color: '#FFFFFF' }
+    : does === 'delete'
+    ? { background: C.goldFill, border: `1px solid ${C.goldFill}`, color: ON_GOLD }
+    : { background: C.controlActive, border: `1px solid ${C.borderHover}`, color: C.text };
 
 /** How a lesser button looks, also for what only looks like one. */
-export const buttonLook = (C: EvoCloudPalette, danger = false): React.CSSProperties => ({
+export const buttonLook = (C: EvoCloudPalette, does?: Does): React.CSSProperties => ({
+  ...fillOf(C, does),
   boxSizing: 'border-box',
   // Not as wide as the column it is in.
   width: 'fit-content',
   minHeight: '32px',
   padding: '6px 13px',
-  background: danger ? `color-mix(in srgb, ${C.danger} 12%, transparent)` : C.controlActive,
-  border: `1px solid ${
-    danger ? `color-mix(in srgb, ${C.danger} 55%, transparent)` : C.borderHover
-  }`,
   borderRadius: '8px',
-  color: danger ? C.danger : C.text,
   fontFamily: 'inherit',
   fontSize: '12.5px',
   fontWeight: 600,
@@ -32,16 +35,15 @@ export const buttonLook = (C: EvoCloudPalette, danger = false): React.CSSPropert
 export const SideButton = ({
   C,
   onClick,
-  danger,
+  does,
   children,
 }: {
   C: EvoCloudPalette;
   onClick: () => void;
-  /** It takes something away. */
-  danger?: boolean;
+  does?: Does;
   children: React.ReactNode;
 }) => (
-  <button type="button" className="evo-button" onClick={onClick} style={buttonLook(C, danger)}>
+  <button type="button" className="evo-button" onClick={onClick} style={buttonLook(C, does)}>
     {children}
   </button>
 );
@@ -57,7 +59,6 @@ export function MainButton({
   C,
   busy = false,
   disabled = false,
-  danger = false,
   onClick,
   children,
 }: {
@@ -65,8 +66,6 @@ export function MainButton({
   /** Working on it: spins, and cannot be pressed again. */
   busy?: boolean;
   disabled?: boolean;
-  /** It takes something away. */
-  danger?: boolean;
   /** Left out in a form, where the button submits. */
   onClick?: () => void;
   children: React.ReactNode;
@@ -85,10 +84,10 @@ export function MainButton({
         gap: '9px',
         minHeight: '40px',
         padding: '8px 20px',
-        background: danger ? DANGER_FILL : C.goldFill,
+        background: C.goldFill,
         border: 0,
         borderRadius: '8px',
-        color: danger ? '#FFFFFF' : ON_GOLD,
+        color: ON_GOLD,
         fontFamily: 'inherit',
         fontSize: '13.5px',
         fontWeight: 700,

@@ -100,7 +100,7 @@ export function MiddlewarePanel({
 
       {!isGoing && mayChange && (
         <div style={{ marginTop: '22px' }}>
-          <SideButton C={C} onClick={onEdit}>
+          <SideButton C={C} does="edit" onClick={onEdit}>
             Edit
           </SideButton>
         </div>

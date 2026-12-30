@@ -653,7 +653,7 @@ function Disconnect({
   }
   if (!asking) {
     return (
-      <SideButton C={C} danger onClick={() => setAsking(true)}>
+      <SideButton C={C} does="delete" onClick={() => setAsking(true)}>
         Disconnect “{account.label}”
       </SideButton>
     );
@@ -681,7 +681,7 @@ function Disconnect({
         </Note>
       )}
       <div style={{ display: 'flex', gap: '10px' }}>
-        <MainButton C={C} danger busy={busy} onClick={go}>
+        <MainButton C={C} busy={busy} onClick={go}>
           {busy ? 'Disconnecting' : 'Disconnect'}
         </MainButton>
         <SideButton C={C} onClick={() => setAsking(false)}>

@@ -111,7 +111,7 @@ export function ServicePanel({
       )}
       {!isGoing && mayChange && (
         <div style={{ marginTop: '18px' }}>
-          <SideButton C={C} onClick={onEdit}>
+          <SideButton C={C} does="edit" onClick={onEdit}>
             Edit
           </SideButton>
         </div>

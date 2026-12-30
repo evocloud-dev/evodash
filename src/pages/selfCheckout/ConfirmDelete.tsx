@@ -44,7 +44,7 @@ export function ConfirmDelete({
         <p style={{ margin: 0, fontSize: '12.5px', lineHeight: 1.55, color: C.textMuted }}>
           {what}
         </p>
-        <SideButton C={C} danger onClick={() => setAsking(true)}>
+        <SideButton C={C} does="delete" onClick={() => setAsking(true)}>
           {isHarmless ? 'Cancel this order' : `Delete ${title}`}
         </SideButton>
       </div>
@@ -69,13 +69,7 @@ export function ConfirmDelete({
         </Note>
       )}
       <div style={{ display: 'flex', gap: '10px' }}>
-        <MainButton
-          C={C}
-          danger
-          busy={busy}
-          disabled={!isHarmless && typed.trim() !== title}
-          onClick={go}
-        >
+        <MainButton C={C} busy={busy} disabled={!isHarmless && typed.trim() !== title} onClick={go}>
           {busy ? 'Deleting' : isHarmless ? 'Cancel the order' : 'Delete'}
         </MainButton>
         <SideButton C={C} onClick={() => setAsking(false)}>
